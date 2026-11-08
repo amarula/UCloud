@@ -1,7 +1,7 @@
 import * as React from "react";
 import {Flex, Input} from "@/ui-components";
 import {largeModalStyle} from "@/Utilities/ModalUtilities";
-import {findElement, widgetId, WidgetProps, WidgetSetProvider, WidgetSetter, WidgetValidator} from "@/Applications/Jobs/Widgets/index";
+import {clearWidgetError, findElement, widgetId, WidgetProps, WidgetSetProvider, WidgetSetter, WidgetValidator} from "@/Applications/Jobs/Widgets/index";
 import {useCallback, useLayoutEffect, useState} from "react";
 import {compute} from "@/UCloud";
 import AppParameterValueNS = compute.AppParameterValueNS;
@@ -12,6 +12,7 @@ import {PublicLinkBrowse} from "@/Applications/PublicLinks/PublicLinkBrowse";
 import {ApplicationParameterNS} from "@/Applications/AppStoreApi";
 import {dialogStore} from "@/Dialog/DialogStore";
 import {sendFailureNotification} from "@/Notifications";
+import {port} from "@/Validation/Validators";
 
 interface IngressProps extends WidgetProps {
     parameter: ApplicationParameterNS.Ingress;
@@ -19,6 +20,7 @@ interface IngressProps extends WidgetProps {
 
 export const IngressParameter: React.FunctionComponent<IngressProps> = props => {
     const error = props.errors[props.parameter.name] != null;
+    const errorId = widgetId(props.parameter) + "-error";
     const portRequired = props.application.invocation.applicationType !== "WEB";
 
     const doOpen = useCallback(() => {
@@ -101,6 +103,8 @@ export const IngressParameter: React.FunctionComponent<IngressProps> = props => 
             placeholder={"No public link selected"}
             cursor="pointer"
             error={error}
+            errorId={errorId}
+            aria-describedby={error ? errorId : undefined}
             onClick={doOpen}
             readOnly
             data-field-activator
@@ -115,6 +119,10 @@ export const IngressParameter: React.FunctionComponent<IngressProps> = props => 
                 placeholder={portRequired ? "Port (required)" : "Port"}
                 required={portRequired}
                 data-required={portRequired ? "true" : "false"}
+                error={error}
+                errorId={errorId}
+                aria-describedby={error ? errorId : undefined}
+                onInput={() => clearWidgetError(props)}
             />
         ) : null}
         <input type="hidden" id={widgetId(props.parameter)} />
@@ -136,11 +144,9 @@ export const IngressValidator: WidgetValidator = (param) => {
         }
 
         if (portElem && portElem.value !== "") {
-            const port = parseInt(portElem.value, 10);
-            if (isNaN(port) || port < 1 || port > 65535) {
-                return {valid: false, message: "Port must be a number between 1 and 65535"};
-            }
-            result.port = port;
+            const message = port()(portElem.value);
+            if (message !== null) return {valid: false, message};
+            result.port = parseInt(portElem.value, 10);
         }
 
         return {valid: true, value: result};

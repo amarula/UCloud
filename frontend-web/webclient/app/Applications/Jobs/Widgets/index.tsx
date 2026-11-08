@@ -1,7 +1,7 @@
 import * as React from "react";
 import {BoolParameter, BoolSetter, BoolValidator} from "@/Applications/Jobs/Widgets/Bool";
 import * as Heading from "@/ui-components/Heading";
-import {Box, Button, Flex, Icon, Input, Label, Markdown, Relative, Text} from "@/ui-components";
+import {Box, Button, FieldError, Flex, Icon, Input, Label, Markdown, Relative, Text} from "@/ui-components";
 import {FilesParameter, FilesSetter, FilesValidator} from "./GenericFiles";
 import {EllipsedText, TextClass, TextP, TextSpan} from "@/ui-components/Text";
 import {CSSProperties, useCallback, useEffect, useMemo, useRef, useState} from "react";
@@ -25,6 +25,7 @@ import {MandatoryField} from "@/UtilityComponents";
 import {ReadmeParameter} from "./Readme";
 import {ModuleListParameter, ModuleListSetter, ModuleListValidator} from "@/Applications/Jobs/Widgets/ModuleList";
 import {isLikelyMac} from "@/UtilityFunctions";
+import {validateParameterValues} from "@/Validation/ParameterValues";
 
 // Creating a new widget? Look here. Add it to the WidgetBody, validators and setters.
 export type WidgetValidator = (param: ApplicationParameter) => WidgetValidationAnswer;
@@ -153,6 +154,7 @@ export function FieldRow(props: {
     bold?: boolean;
     required?: boolean;
     error?: string;
+    errorId?: string;
     onDelete?: () => void;
     onClear?: () => void;
     onInputCapture?: () => void;
@@ -223,7 +225,9 @@ export function FieldRow(props: {
             {!action ? null : <Button type="button" color="secondaryMain" onClick={runAction}>
                 {actionLabel}
             </Button>}
-            {props.error ? <TextP style={{gridColumn: "1 / -1"}} color="errorMain">{props.error}</TextP> : null}
+            {props.error ? <div style={{gridColumn: "1 / -1"}}>
+                <FieldError id={props.errorId}>{props.error}</FieldError>
+            </div> : null}
         </div>
     </div>;
 }
@@ -328,6 +332,7 @@ export const Widget: React.FunctionComponent<WidgetProps & RootWidgetProps> = pr
             bold={selected}
             required={!parameter.optional}
             error={error}
+            errorId={widgetId(parameter) + "-error"}
             onDelete={props.onRemove}
             onClear={selected ? props.onClear : undefined}
             onInputCapture={updateSelectedState}
@@ -354,7 +359,7 @@ export const Widget: React.FunctionComponent<WidgetProps & RootWidgetProps> = pr
                 </Flex>
             </Box>
             {body}
-            {error ? <TextP color={"errorMain"}>{error}</TextP> : null}
+            {error ? <FieldError id={widgetId(parameter) + "-error"}>{error}</FieldError> : null}
             <div className={MarkdownWrapper}>
                 <Markdown>{parameter.description}</Markdown>
             </div>
@@ -592,12 +597,29 @@ export function validateWidgets(params: ApplicationParameter[]): ValidatedWidget
                 result.values[param.name] = validation.value;
             }
         }
-
-        if (!result.errors[param.name] && !result.values[param.name] && !param.optional && param.defaultValue == null) {
-            result.errors[param.name] = "A value is missing for this mandatory field";
-        }
     }
+
+    // The widget validators only read the DOM. They only know about one parameter at a time and
+    // cannot enforce ranges, steps or value/declaration compatibility. Validate the collected
+    // values against the declarations as the second (authoritative) pass.
+    const parameterValidation = validateParameterValues(params, result.values);
+    for (const [name, message] of Object.entries(parameterValidation.errors)) {
+        if (result.errors[name] === undefined) result.errors[name] = message;
+    }
+
     return result;
+}
+
+/**
+ * Clears the validation message for a widget. Called as soon as the user edits the control, so a
+ * stale error from a failed submission does not remain visible while the value is being corrected.
+ */
+export function clearWidgetError(props: Pick<WidgetProps, "parameter" | "errors" | "setErrors">): void {
+    const name = props.parameter.name;
+    if (props.errors[name] === undefined) return;
+    const next = {...props.errors};
+    delete next[name];
+    props.setErrors(next);
 }
 
 export function setWidgetValues(values: {param: ApplicationParameter, value: AppParameterValue}[]): void {

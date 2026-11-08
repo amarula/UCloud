@@ -81,6 +81,7 @@ export const PrivateNetworkParameter: React.FunctionComponent<PrivateNetworkProp
         }
     }, [props.parameter, props.errors, props.onValueChange]);
 
+    const errorId = widgetId(props.parameter) + "-error";
     const doOpen = useCallback(() => {
         dialogStore.addDialog(<PrivateNetworkBrowse
             opts={{
@@ -150,6 +151,8 @@ export const PrivateNetworkParameter: React.FunctionComponent<PrivateNetworkProp
             placeholder={"No network selected"}
             cursor="pointer"
             error={error}
+            errorId={errorId}
+            aria-describedby={error ? errorId : undefined}
             onClick={doOpen}
             readOnly
             data-field-activator

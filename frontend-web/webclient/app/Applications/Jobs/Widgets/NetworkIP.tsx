@@ -19,6 +19,7 @@ interface NetworkIPProps extends WidgetProps {
 
 export const NetworkIPParameter: React.FunctionComponent<NetworkIPProps> = props => {
     const error = props.errors[props.parameter.name] != null;
+    const errorId = widgetId(props.parameter) + "-error";
     const doOpen = useCallback(() => {
         dialogStore.addDialog(<NetworkIPBrowse
             opts={{
@@ -92,6 +93,8 @@ export const NetworkIPParameter: React.FunctionComponent<NetworkIPProps> = props
             placeholder={"No public IP selected"}
             cursor="pointer"
             error={error}
+            errorId={errorId}
+            aria-describedby={error ? errorId : undefined}
             onClick={doOpen}
             readOnly
             data-field-activator

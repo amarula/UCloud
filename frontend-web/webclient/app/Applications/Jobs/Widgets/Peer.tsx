@@ -1,5 +1,5 @@
 import * as React from "react";
-import {widgetId, WidgetProps, WidgetSetProvider, WidgetSetter, WidgetValidationAnswer} from "./index";
+import {clearWidgetError, widgetId, WidgetProps, WidgetSetProvider, WidgetSetter, WidgetValidationAnswer} from "./index";
 import Flex from "@/ui-components/Flex";
 import {useCallback, useMemo, useState} from "react";
 import Box from "@/ui-components/Box";
@@ -13,12 +13,15 @@ import {CardClass} from "@/ui-components/Card";
 import {ApplicationParameter, ApplicationParameterNS} from "@/Applications/AppStoreApi";
 import {compute} from "@/UCloud";
 import AppParameterValueNS = compute.AppParameterValueNS;
+import {hostname} from "@/Validation/Validators";
 
 interface PeerProps extends WidgetProps {
     parameter: ApplicationParameterNS.Peer;
 }
 
 export const PeerParameter: React.FunctionComponent<PeerProps> = props => {
+    const error = props.errors[props.parameter.name] != null;
+    const errorId = widgetId(props.parameter) + "-error";
     return <Flex mb={8}>
         <div>
             <Label>
@@ -30,6 +33,10 @@ export const PeerParameter: React.FunctionComponent<PeerProps> = props => {
                     disabled={props.parameter.title.length !== 0}
                     height={39}
                     pattern={'[a-z0-9]([\\-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([\\-a-z0-9]*[a-z0-9])?)*'}
+                    error={error}
+                    errorId={errorId}
+                    aria-describedby={error ? errorId : undefined}
+                    onInput={() => clearWidgetError(props)}
                 />
             </Label>
         </div>
@@ -56,12 +63,9 @@ export function PeerValidator(param: ApplicationParameter): WidgetValidationAnsw
         const jobElem = findElementJob(param);
         if (nameElem === null || jobElem === null) return {valid: true};
         if (nameElem.value === "" && jobElem.value === "") return {valid: true};
-        if (!nameElem.checkValidity()) {
-            return {
-                valid: false,
-                message: "Hostname must consist of lower case alphanumeric characters, '-' or '.', " +
-                    "and must start and end with an alphanumeric character."
-            };
+        const hostnameError = hostname()(nameElem.value);
+        if (hostnameError !== null) {
+            return {valid: false, message: hostnameError};
         }
         if (nameElem.value === "" || jobElem.value === "") {
             return {valid: false, message: "All fields must be filled out."};

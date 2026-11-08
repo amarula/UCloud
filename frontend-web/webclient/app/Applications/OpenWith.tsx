@@ -27,6 +27,7 @@ import {emptyPageV2} from "@/Utilities/PageUtilities";
 import * as AppStore from "@/Applications/AppStoreApi";
 import {ApplicationWithExtension} from "@/Applications/AppStoreApi";
 import {sendFailureNotification} from "@/Notifications";
+import {validateParameterValues} from "@/Validation/ParameterValues";
 
 export interface OpenWithFastPath {
     application: {
@@ -91,6 +92,18 @@ export async function launchOpenWithFastPath(file: UFile, fastPath: OpenWithFast
 
     if (!machine) {
         throw new Error(`No suitable CPU-only machine is available from ${provider}.`);
+    }
+
+    // Only validate the values which were supplied by the caller; missing values are left to the
+    // application defaults, exactly like an import.
+    const parameterValidation = validateParameterValues(
+        application.invocation.parameters ?? [],
+        fastPath.parameters ?? {},
+        {mode: "import"},
+    );
+    if (!parameterValidation.valid) {
+        const [name, message] = Object.entries(parameterValidation.errors)[0];
+        throw new Error(`Invalid parameter '${name}': ${message}`);
     }
 
     const jobId = await submitOpenWithJob(file, application.metadata.name, application.metadata.version, machine, callInProject, fastPath.parameters);

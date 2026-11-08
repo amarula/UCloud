@@ -1,7 +1,8 @@
 import * as React from "react";
-import {findElement, widgetId, WidgetProps, WidgetSetter, WidgetValidator} from "./index";
+import {clearWidgetError, findElement, widgetId, WidgetProps, WidgetSetter, WidgetValidator} from "./index";
 import {TextArea, Input} from "@/ui-components";
 import { ApplicationParameterNS } from "@/Applications/AppStoreApi";
+import {decimal, integer} from "@/Validation/Validators";
 
 type GenericTextType =
     ApplicationParameterNS.Text |
@@ -41,12 +42,18 @@ export const GenericTextParameter: React.FunctionComponent<GenericTextProps> = p
     if (props.parameter.optional && configuredDefault !== undefined) placeholder = configuredDefault.toString();
 
     const error = props.errors[props.parameter.name] != null;
+    const errorId = widgetId(props.parameter) + "-error";
+    const describedBy = error ? errorId : undefined;
+    const clearError = () => clearWidgetError(props);
 
     let elem = <Input
         id={widgetId(props.parameter)}
         defaultValue={defaultValue}
         placeholder={placeholder}
         error={error}
+        errorId={errorId}
+        aria-describedby={describedBy}
+        onInput={clearError}
     />;
 
     if (props.parameter.type === "integer") {
@@ -59,6 +66,9 @@ export const GenericTextParameter: React.FunctionComponent<GenericTextProps> = p
             step={props.parameter.step ?? 1}
             placeholder={placeholder}
             error={error}
+            errorId={errorId}
+            aria-describedby={describedBy}
+            onInput={clearError}
         />
     } else if (props.parameter.type === "floating_point") {
         elem = <Input
@@ -70,6 +80,9 @@ export const GenericTextParameter: React.FunctionComponent<GenericTextProps> = p
             step={props.parameter.step ?? "any"}
             placeholder={placeholder}
             error={error}
+            errorId={errorId}
+            aria-describedby={describedBy}
+            onInput={clearError}
         />
     }
 
@@ -82,6 +95,7 @@ export const GenericTextAreaAppParameter: React.FunctionComponent<GenericTextPro
     const configuredDefault = readGenericDefaultValue(props.parameter.defaultValue);
     if (props.parameter.optional && configuredDefault !== undefined) placeholder = configuredDefault.toString();
     const error = props.errors[props.parameter.name] != null;
+    const errorId = widgetId(props.parameter) + "-error";
     return <TextArea
         id={widgetId(props.parameter)}
         defaultValue={props.parameter.optional ? undefined : configuredDefault}
@@ -90,6 +104,9 @@ export const GenericTextAreaAppParameter: React.FunctionComponent<GenericTextPro
         width="100%"
         height="300px"
         error={error}
+        errorId={errorId}
+        aria-describedby={error ? errorId : undefined}
+        onInput={() => clearWidgetError(props)}
     />;
 };
 
@@ -105,18 +122,15 @@ export const GenericTextValidator: WidgetValidator = (param) => {
         return {valid: true, value: {type: "text", value: elem.value}};
     } else if (param.type === "integer") {
         if (elem.value === "") return {valid: true};
-        if (/^[+-]?\d+$/.test(elem.value)) {
-            return {valid: true, value: {type: "integer", value: parseInt(elem.value, 10)}};
-        } else {
-            return {valid: false, message: "Invalid integer supplied. Example: 42"};
-        }
+        const message = integer()(elem.value);
+        if (message !== null) return {valid: false, message};
+        return {valid: true, value: {type: "integer", value: parseInt(elem.value, 10)}};
     } else if (param.type === "floating_point") {
         if (elem.value === "") return {valid: true};
-        if (/^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$/.test(elem.value)) {
-            return {valid: true, value: {type: "floating_point", value: parseFloat(elem.value)}};
-        } else {
-            return {valid: false, message: "Invalid number supplied. Example: 12.34"};
-        }
+        // Number inputs always use "." as the decimal separator, independently of the display preference.
+        const message = decimal({separator: "."})(elem.value);
+        if (message !== null) return {valid: false, message};
+        return {valid: true, value: {type: "floating_point", value: parseFloat(elem.value)}};
     }
 
     return {valid: true};

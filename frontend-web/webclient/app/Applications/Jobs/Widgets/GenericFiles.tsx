@@ -116,6 +116,7 @@ export const FilesParameter: React.FunctionComponent<FilesProps> = props => {
     }, [props.errors, props.onValueChange]);
 
     const error = props.errors[props.parameter.name] != null;
+    const errorId = widgetId(props.parameter) + "-error";
     return <>
         <input type={"hidden"} id={widgetId(props.parameter)} />
         {!props.initScriptCache ? null : (
@@ -134,6 +135,8 @@ export const FilesParameter: React.FunctionComponent<FilesProps> = props => {
             readOnly
             data-field-activator
             error={error}
+            errorId={errorId}
+            aria-describedby={error ? errorId : undefined}
         />
         {!hasValue || !props.initScriptCache ? null : (
             <div className={InitScriptCacheClass}>

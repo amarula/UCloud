@@ -18,7 +18,7 @@ import {
     Markdown,
     Select,
 } from "@/ui-components";
-import {clearWidgetValue, FieldGroup, FieldRow, findElement, setWidgetValues, validateWidgets, Widget} from "@/Applications/Jobs/Widgets";
+import {clearWidgetValue, FieldGroup, FieldRow, findElement, setWidgetValues, validateWidgets, Widget, widgetId} from "@/Applications/Jobs/Widgets";
 import * as Heading from "@/ui-components/Heading";
 import {FolderResource, folderResourceAllowed} from "@/Applications/Jobs/Resources/Folders";
 import {ingressResourceAllowed} from "@/Applications/Jobs/Resources/Ingress";
@@ -974,6 +974,7 @@ export const Create: React.FunctionComponent<JobCreateProps> = props => {
         const {errors, values} = validateWidgets(parameters!);
         const parameterValues = filterUnsetOptionalParameters(parameters!, values, activeOptParams);
         setErrors(errors)
+        if (Object.keys(errors).length > 0) focusFirstParameterError(errors, parameters!);
 
         const reservationValidation = validateReservation();
         setReservationErrors(reservationValidation.errors);
@@ -1065,9 +1066,8 @@ export const Create: React.FunctionComponent<JobCreateProps> = props => {
 
     const isMissingConnection = estimatedCost.product != null &&
         connectionState.canConnectToProvider(estimatedCost.product.category.provider);
-    const errorCount = countMandatoryAndOptionalErrors(parameters.filter(it =>
-        PARAMETER_TYPE_FILTER.includes(it.type)
-    ).map(it => it.name), errors) + countErrors(folders.errors, ingress.errors, networks.errors, peers.errors, privateNetworks.errors);
+    const errorCount = Object.keys(errors).length +
+        countErrors(folders.errors, ingress.errors, networks.errors, peers.errors, privateNetworks.errors);
     const anyError = errorCount > 0;
 
     useSubmitShortcut(() => submitJob(false), anyError || isLoading || !sshValid || isMissingConnection);
@@ -1666,12 +1666,24 @@ function countErrors(...objects: Record<string, string>[]): number {
     return objects.reduce((acc, cur) => acc + Object.values(cur).length, 0);
 }
 
-function countMandatoryAndOptionalErrors(params: string[], errors: Record<string, string>): number {
-    let count = 0;
-    for (const param of params) {
-        if (errors[param]) count++;
+/**
+ * Moves focus to the first parameter which failed validation. Resource-style widgets keep the
+ * value in a hidden input, so the visual trigger is preferred when it exists.
+ */
+function focusFirstParameterError(
+    errors: Record<string, string>,
+    parameters: ApplicationParameter[],
+): void {
+    for (const parameter of parameters) {
+        if (!errors[parameter.name]) continue;
+        const element = [
+            document.getElementById(widgetId(parameter) + "visual"),
+            document.getElementById(widgetId(parameter)),
+            document.getElementById(widgetId(parameter) + "name"),
+        ].find(it => it !== null);
+        element?.focus();
+        return;
     }
-    return count;
 }
 
 const MarkdownWrapper = injectStyle("md-wrapper", k => `

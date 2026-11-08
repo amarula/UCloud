@@ -119,6 +119,7 @@ import JobCreate from "@/Applications/Jobs/Create";
 import AppRoutes from "@/Routes";
 import {UcxSpinner} from "@/UCX/UcxView";
 import {customApplicationsEnabled} from "@/Applications/AppStoreApi";
+import {numberRange} from "@/Validation/Validators";
 
 // Shell layout
 // -------------------------------------------------------------------------------------------------------------------
@@ -1886,19 +1887,61 @@ function creatorPreviewProductRef(machine: ProductV2Compute): JobSpecification["
 function creatorPreviewDefaultValue(parameter: ApplicationParameter): compute.AppParameterValue | undefined {
     switch (parameter.type) {
         case "text":
-        case "textarea":
-            return {type: "text", value: parameter.name};
-        case "boolean":
-            return {type: "boolean", value: true};
-        case "integer":
-            return {type: "integer", value: 1234};
-        case "floating_point":
-            return {type: "floating_point", value: 12.34};
+        case "textarea": {
+            const declared = readWrappedDefault(parameter.defaultValue);
+            return {type: "text", value: typeof declared === "string" ? declared : parameter.name};
+        }
+        case "boolean": {
+            const declared = readWrappedDefault(parameter.defaultValue);
+            return {type: "boolean", value: typeof declared === "boolean" ? declared : true};
+        }
+        case "integer": {
+            const value = pickPreviewNumber(parameter, true);
+            return value === undefined ? undefined : {type: "integer", value};
+        }
+        case "floating_point": {
+            const value = pickPreviewNumber(parameter, false);
+            return value === undefined ? undefined : {type: "floating_point", value};
+        }
         case "enumeration":
             return parameter.options.length === 0 ? undefined : {type: "text", value: parameter.options[0].value};
         default:
             return undefined;
     }
+}
+
+function readWrappedDefault(defaultValue: unknown): unknown {
+    if (defaultValue != null && typeof defaultValue === "object" && "value" in defaultValue) {
+        return (defaultValue as {value: unknown}).value;
+    }
+    return defaultValue;
+}
+
+/**
+ * Picks a value which satisfies the declared bounds instead of using a hard-coded sample
+ * (`1234`/`12.34`), which may be outside a parameter's range.
+ */
+function pickPreviewNumber(
+    parameter: {min?: number; max?: number; step?: number; defaultValue?: unknown},
+    integer: boolean,
+): number | undefined {
+    const declared = readWrappedDefault(parameter.defaultValue);
+    const candidates: number[] = [];
+    if (typeof declared === "number") candidates.push(declared);
+    if (parameter.min !== undefined) candidates.push(parameter.min);
+    candidates.push(0);
+    if (parameter.max !== undefined) candidates.push(parameter.max);
+
+    const rule = numberRange({
+        min: parameter.min,
+        max: parameter.max,
+        step: parameter.step,
+        integer,
+    });
+    for (const candidate of candidates) {
+        if (rule(candidate) === null) return candidate;
+    }
+    return candidates[0];
 }
 
 function creatorPreviewRequiredResourceErrors(

@@ -19,6 +19,7 @@ interface LicenseProps extends WidgetProps {
 
 export const LicenseParameter: React.FunctionComponent<LicenseProps> = props => {
     const error = props.errors[props.parameter.name] != null;
+    const errorId = widgetId(props.parameter) + "-error";
     const doOpen = useCallback(() => {
         dialogStore.addDialog(<LicenseBrowse
             opts={{
@@ -60,6 +61,8 @@ export const LicenseParameter: React.FunctionComponent<LicenseProps> = props => 
         <Input
             id={widgetId(props.parameter)}
             error={error}
+            errorId={errorId}
+            aria-describedby={error ? errorId : undefined}
             placeholder="Select license server..."
             cursor="pointer"
             onClick={doOpen}

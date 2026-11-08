@@ -1,10 +1,11 @@
 import * as React from "react";
-import {findElement, widgetId, WidgetProps, WidgetSetter, WidgetValidator} from "./index";
+import {clearWidgetError, findElement, widgetId, WidgetProps, WidgetSetter, WidgetValidator} from "./index";
 import {Select} from "@/ui-components";
 import {compute} from "@/UCloud";
 import Flex from "@/ui-components/Flex";
 import AppParameterValueNS = compute.AppParameterValueNS;
 import {ApplicationParameterNS} from "@/Applications/AppStoreApi";
+import {oneOf} from "@/Validation/Validators";
 
 interface EnumProps extends WidgetProps {
     parameter: ApplicationParameterNS.Enumeration;
@@ -27,6 +28,7 @@ function readEnumDefaultValue(defaultValue: unknown): string | undefined {
 
 export const EnumParameter: React.FunctionComponent<EnumProps> = props => {
     const error = props.errors[props.parameter.name] != null;
+    const errorId = widgetId(props.parameter) + "-error";
     const defaultValue = readEnumDefaultValue(props.parameter.defaultValue);
     const hasDefaultValue = defaultValue !== undefined && defaultValue !== "";
     const hasDefaultOption = props.parameter.options.some(it => it.value === defaultValue);
@@ -42,7 +44,9 @@ export const EnumParameter: React.FunctionComponent<EnumProps> = props => {
 
     return <Flex>
         <Select defaultValue={selectedValue} data-default-value={selectedValue}
-            id={widgetId(props.parameter)} error={error}>
+            id={widgetId(props.parameter)} error={error} errorId={errorId}
+            aria-describedby={error ? errorId : undefined}
+            onChange={() => clearWidgetError(props)}>
             {showNoneSelected ? <option value="">None selected</option> : null}
             {hasDefaultValue && !hasDefaultOption ? <option value={defaultValue}>{defaultValue}</option> : null}
             {props.parameter.options.map(it => (
@@ -60,15 +64,13 @@ export const EnumValidator: WidgetValidator = (param) => {
         } else {
             if (elem.value === "") return {valid: true};
 
-            for (const opt of param.options) {
-                if (opt.value === elem.value) {
-                    return {valid: true, value: {type: "text", value: elem.value}};
-                }
-            }
-            if (readEnumDefaultValue(param.defaultValue) === elem.value) {
-                return {valid: true, value: {type: "text", value: elem.value}};
-            }
-            return {valid: false, message: `Invalid value: ${elem.value}`};
+            const allowed = param.options.map(option => option.value);
+            const defaultValue = readEnumDefaultValue(param.defaultValue);
+            if (defaultValue !== undefined) allowed.push(defaultValue);
+
+            const message = oneOf(allowed, {message: `Invalid value: ${elem.value}`})(elem.value);
+            if (message !== null) return {valid: false, message};
+            return {valid: true, value: {type: "text", value: elem.value}};
         }
     }
 

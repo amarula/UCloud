@@ -23,6 +23,7 @@ import {FilesCreateDownloadResponseItem, UFile} from "@/UCloud/UFile";
 import {Application} from "@/Applications/AppStoreApi";
 import {sendFailureNotification, sendSuccessNotification} from "@/Notifications";
 import Warning from "@/ui-components/Warning";
+import {validateParameterValue} from "@/Validation/ParameterValues";
 
 export function ImportParameters({application, dynamicParameters, onImport, automaticImport, importDialogOpen, onImportDialogClose, setImportDialogOpen, onMessagesChange}: React.PropsWithChildren<{
     application: Application;
@@ -398,11 +399,12 @@ async function cleanupImportResult(
             continue;
         }
 
-        const type = parameterTypes.find(it => it.name === paramName)?.type;
-        if (type == null) {
+        const declaredParameter = parameterTypes.find(it => it.name === paramName);
+        if (declaredParameter === undefined) {
             badParam(paramName);
             continue;
         }
+        const type = declaredParameter.type;
 
         // noinspection SuspiciousTypeOfGuard
         if ((type === "input_file" || type === "input_directory") &&
@@ -437,6 +439,23 @@ async function cleanupImportResult(
 
         if (type === "input_file" || type === "input_directory") {
             if (!param["path"]) delete values[paramName];
+            continue;
+        }
+
+        // Enforce the constraints declared by the application (ranges, steps, enumeration values,
+        // ports, ...). Values which no longer satisfy them are removed with a warning instead of
+        // being submitted to the backend.
+        const validationMessage = validateParameterValue(
+            declaredParameter,
+            param as compute.AppParameterValue,
+            {mode: "import"},
+        );
+        if (validationMessage !== null) {
+            result.messages.push({
+                type: "warning",
+                message: `Invalid parameter '${paramName}': ${validationMessage}`,
+            });
+            delete values[paramName];
         }
     }
 

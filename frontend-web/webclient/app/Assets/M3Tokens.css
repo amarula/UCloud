@@ -92,8 +92,14 @@ html.dark {
     --m3-shadow: #000000;
 }
 
-/* M3 state layers. Role value overrides are added to these blocks when the palette is tuned. */
+/* M3 palette overrides. The legacy error color is too weak on M3 containers, so the error roles use the
+ * adjacent tonal step. Contrast ratios: red-70 on white 6.37:1, on blue-10 5.47:1; purple-70 on white 6.39:1. */
 html.light.m3 {
+    --m3-error: var(--red-70);
+    --m3-on-error: #ffffff;
+    --m3-tertiary: var(--purple-70);
+    --m3-on-tertiary: #ffffff;
+
     --m3-state-hover: color-mix(in srgb, var(--m3-on-surface) 8%, transparent);
     --m3-state-focus: color-mix(in srgb, var(--m3-on-surface) 10%, transparent);
     --m3-state-pressed: color-mix(in srgb, var(--m3-on-surface) 10%, transparent);
@@ -103,7 +109,11 @@ html.light.m3 {
     --m3-state-pressed-filled: color-mix(in srgb, var(--m3-shadow) 10%, var(--m3-primary));
 }
 
+/* Contrast ratios: red-30 on gray-100 8.09:1, on gray-90 6.97:1; red-90 on red-30 6.23:1. */
 html.dark.m3 {
+    --m3-error: var(--red-30);
+    --m3-on-error: var(--red-90);
+
     --m3-state-hover: color-mix(in srgb, var(--m3-on-surface) 8%, transparent);
     --m3-state-focus: color-mix(in srgb, var(--m3-on-surface) 10%, transparent);
     --m3-state-pressed: color-mix(in srgb, var(--m3-on-surface) 10%, transparent);

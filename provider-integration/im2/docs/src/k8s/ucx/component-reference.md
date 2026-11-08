@@ -113,8 +113,9 @@ ucx.DialogEx("confirm", "Confirm action", app.showDialog).Children(
 Use `InputIpEx` with the family `"ipv4"` or `"ipv6"`; IPv6 accepts compressed notation (`::`) and
 IPv4-mapped tails and is canonicalized on blur. The application should still validate the bound value.
 
-`InputPort` binds a port as an integer and restricts the frontend input to digit-only values between the
-declared bounds. An empty port is sent as `ValueKind.Null`; use `*int64` for optional ports.
+`InputPort` binds a port as an integer. The frontend input is digit-only and refuses values above `max`;
+the application should still validate the lower bound and the final value. An empty port is sent as
+`ValueKind.Null`; use `*int64` for optional ports.
 
 ```go
 ucx.InputIp("serverIp", "Server IP", "192.168.1.1", "serverIp")

@@ -26,8 +26,9 @@ function parseTextPort(text: string): number | null {
  * A text input for TCP/UDP ports.
  *
  * The displayed value stays digit-only; the bound value is a `number | null` (empty -> `null`).
- * Out-of-range values are kept so the shared `port()` rule can report them; the component only
- * provides keyboard stepping and prevents non-digit input.
+ * Input above `max` is rejected while typing and the previous value is restored. Values below
+ * `min` are left visible for the shared `port()` rule to report, while ArrowUp/ArrowDown step
+ * within the bounds.
  */
 export const PortInput: React.FunctionComponent<PortInputProps> = props => {
     const {
@@ -81,7 +82,14 @@ export const PortInput: React.FunctionComponent<PortInputProps> = props => {
         defaultValue={isControlled ? undefined : defaultValue == null ? "" : String(defaultValue)}
         onChange={event => {
             const input = event.currentTarget;
-            commit(input, parseTextPort(input.value));
+            const digits = input.value.replace(/\D/g, "");
+            const parsed = digits === "" ? null : Number(digits);
+            if (parsed !== null && parsed > max) {
+                input.value = displayValue;
+                input.setSelectionRange(displayValue.length, displayValue.length);
+                return;
+            }
+            commit(input, parsed);
         }}
         onKeyDown={event => {
             if (event.key === "ArrowUp" || event.key === "ArrowDown") {

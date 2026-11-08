@@ -132,9 +132,25 @@ test("port input strips non-digits, exposes a number and validates its range", a
     await expect(port).toHaveValue("443");
     await expect(page.getByTestId("typed-values")).toContainText('"port":443');
 
-    await port.fill("70000");
+    await port.fill("0");
     await page.getByTestId("submit").click();
     await expect(page.locator("#port-field-error")).toHaveText("Enter a port between 1 and 65535");
+});
+
+test("port input refuses values above the maximum", async ({page}) => {
+    const port = page.locator("#port-field");
+
+    await port.fill("70000");
+    await expect(port).toHaveValue("");
+
+    await port.fill("65535");
+    await expect(port).toHaveValue("65535");
+
+    await port.fill("65536");
+    await expect(port).toHaveValue("65535");
+
+    await port.press("9");
+    await expect(port).toHaveValue("65535");
 });
 
 test("port input steps with the arrow keys", async ({page}) => {

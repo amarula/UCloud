@@ -26,7 +26,8 @@ Typed inputs are available for common data types:
   accepts compressed notation (`::`) and IPv4-mapped tails and canonicalizes on blur. The parsed value is
   exposed through `onValueChange` (the `IpAddress` union with octets/hextets), and `ipv4()`/`ipv6()`
   validate the text.
-- `PortInput` binds `number | null`, strips non-digits and supports ArrowUp/ArrowDown stepping.
+- `PortInput` binds `number | null`, strips non-digits, rejects values above `max` and supports
+  ArrowUp/ArrowDown stepping.
 
 Both follow the same `value`/`onChange` contract as `Input`, so they work with `useForm`, `Field` and the
 UCX renderers.

@@ -17,6 +17,7 @@
         "icons-index": "node scripts/create-icons-index.js",
         "refresh-icons": "npm run icons-clean && npm run icons-components && npm run icons-index",
         "test": "npx playwright test",
+        "test-m3": "UCLOUD_M3=1 npx playwright test",
         "test-ui": "npx playwright test --ui",
         "test-headed": "npx playwright test --headed",
         "test-report": "npx playwright show-report"

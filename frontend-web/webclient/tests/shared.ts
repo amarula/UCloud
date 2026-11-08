@@ -7,6 +7,13 @@ import {default as providerAndProductsImport} from "./provider_and_products.json
 
 const LoginPageUrl = ucloudUrl("login");
 
+// NOTE: Must run before the first navigation so the flag is present when the application boots.
+export async function applyM3TestFlag(page: Page): Promise<void> {
+    if (process.env.UCLOUD_M3 === "1") {
+        await page.addInitScript(() => localStorage.setItem("m3-enabled", "true"));
+    }
+}
+
 export function isDev(url: string): boolean {
     return url === "https://dev.cloud.sdu.dk";
 }
@@ -450,6 +457,7 @@ export const User = {
     },
 
     async login(page: Page, user: {username: string; password: string;}, fillUserInfo: boolean = false): Promise<void> {
+        await applyM3TestFlag(page);
         await page.addInitScript(() => {
             localStorage.setItem("instantConfirmation", "true");
         });
@@ -538,6 +546,7 @@ export const User = {
     },
 
     async useTokens(page: Page, tokens: UserTokens, projectId?: string): Promise<void> {
+        await applyM3TestFlag(page);
         await page.addInitScript(({accessToken, csrfToken, projectId}) => {
             localStorage.setItem("accessToken", accessToken);
             localStorage.setItem("csrfToken", csrfToken);

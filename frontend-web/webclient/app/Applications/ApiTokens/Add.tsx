@@ -140,7 +140,7 @@ const ApiTokenExpirationSelectorClass = injectStyle("api-token-expiration-select
     ${key} {
         position: relative;
         border: 1px solid var(--borderColor);
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         display: flex;
         width: 100%;
         height: 33.5px;

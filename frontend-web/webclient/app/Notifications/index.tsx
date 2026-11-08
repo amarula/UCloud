@@ -599,7 +599,7 @@ const ContentWrapper = injectStyle("content-wrapper", k => `
         background: var(--backgroundDefault);
         color: var(--textPrimary);
         padding: 16px;
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         border: 1px solid rgba(0, 0, 0, 20%);
 
         display: flex;
@@ -765,7 +765,7 @@ const NotificationWrapper = injectStyle("notification-wrapper", k => `
         display: flex;
         gap: 10px;
         align-items: center;
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         padding: 10px;
         width: 100%;
         user-select: none;

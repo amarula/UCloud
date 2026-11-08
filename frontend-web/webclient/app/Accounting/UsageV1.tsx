@@ -186,11 +186,11 @@ const TableStyle = injectStyle("usage-table", k => `
     }
 
     ${k} tr > th:first-child {
-        border-radius: 6px 0 0 0;
+        border-radius: var(--m3-shape-small, 6px) 0 0 0;
     }
 
     ${k} tr > th:last-child {
-        border-radius: 0 6px 0 0;
+        border-radius: 0 var(--m3-shape-small, 6px) 0 0;
     }
 
     ${k} th {
@@ -1029,7 +1029,7 @@ const PeriodStyle = injectStyle("period-selector", k => `
     ${k} {
         position: relative;
         cursor: pointer;
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         border: 1px solid var(--borderColor, #f00);
         width: 100%;
         user-select: none;

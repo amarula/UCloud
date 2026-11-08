@@ -67,7 +67,7 @@ export const TriggerClass = injectStyle("context-switcher-trigger", k => `
     ${k} {
         background: var(--primaryMain);
         color: var(--primaryContrast);
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         padding: 6px 12px;
         display: flex;
         user-select: none;
@@ -82,7 +82,7 @@ const ProjectSwitcherClass = injectStyle("project-switcher", k => `
     ${k}[data-focusable="true"] > [data-tag="dropdown"]:focus {
         outline: 2px solid var(--primaryMain);
         outline-offset: 2px;
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
     }
 `);
 

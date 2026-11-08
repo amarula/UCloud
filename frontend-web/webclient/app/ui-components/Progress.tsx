@@ -77,7 +77,7 @@ const NewAndImprovedProgressStyle = injectStyle("progress", k => `
     ${k} {
         height: var(--progress-bar-height);
         width: var(--progress-bar-width);
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         position: relative;
         display: inline-flex;
         margin-top: 20px;
@@ -88,7 +88,7 @@ const NewAndImprovedProgressStyle = injectStyle("progress", k => `
     }
 
     ${k} ${progressLimitOverlays.dot} {
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         position: absolute;
         top: 0;
         right: 0;

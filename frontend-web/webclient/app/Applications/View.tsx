@@ -256,7 +256,7 @@ const TriggerDiv = injectStyleSimple("trigger-div", `
     text-align: center;
     color: var(--warningContrast);
     background-color: var(--warningMain);
-    border-radius: 6px;
+    border-radius: var(--m3-shape-small, 6px);
     cursor: pointer;
     height: 39px;
     display: flex;

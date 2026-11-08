@@ -99,7 +99,7 @@ const VisualizationStyle = injectStyle("files-visualization", k => `
         cursor: pointer;
         font: inherit;
         padding: 3px 5px;
-        border-radius: 4px;
+        border-radius: var(--m3-shape-extra-small, 4px);
         white-space: nowrap;
     }
 
@@ -204,7 +204,7 @@ const VisualizationStyle = injectStyle("files-visualization", k => `
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        border-radius: 999px;
+        border-radius: var(--m3-shape-full, 999px);
         padding: 4px 9px;
         background: var(--dialogToolbar);
         font-size: 12px;

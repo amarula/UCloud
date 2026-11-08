@@ -128,12 +128,12 @@ const PaginationGroupClass = injectStyle("pagination-group", k => `
     }
 
     ${k} > ${PaginationButtonBaseClass}:nth-last-child(2) {
-        border-radius: 0 3px 3px 0;
+        border-radius: 0 var(--m3-shape-extra-small, 3px) var(--m3-shape-extra-small, 3px) 0;
         border-right-width: 1px;
     }
 
     ${k} > ${PaginationButtonBaseClass}:first-child {
-        border-radius: 3px 0 0 3px;
+        border-radius: var(--m3-shape-extra-small, 3px) 0 0 var(--m3-shape-extra-small, 3px);
     }
 `);
 

@@ -710,7 +710,7 @@ export function IngoingSharesBrowse({opts}: {opts?: ResourceBrowserOpts<Share> &
 
 const SelectBoxClass = injectStyleSimple("select-box", `
     border: 2px solid var(--borderColor);
-    border-radius: 5px;
+    border-radius: var(--m3-shape-extra-small, 5px);
     padding: 10px;
 `);
 

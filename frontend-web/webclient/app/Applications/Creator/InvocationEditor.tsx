@@ -248,7 +248,7 @@ const InvocationEditorHostClass = injectStyle("creator-invocation-editor-host", 
     ${k} {
         width: 100%;
         border: 1px solid var(--borderColor);
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         overflow: hidden;
     }
 `);

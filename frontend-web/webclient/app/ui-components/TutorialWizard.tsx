@@ -144,7 +144,7 @@ export const TutorialWizardProgressClass = injectStyle("tutorial-progress", k =>
         width: 120px;
         height: 5px;
         overflow: hidden;
-        border-radius: 999px;
+        border-radius: var(--m3-shape-full, 999px);
         background: var(--borderColor);
     }
 

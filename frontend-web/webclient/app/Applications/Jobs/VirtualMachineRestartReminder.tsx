@@ -31,7 +31,7 @@ const RestartIndicator = injectStyle("restart-indicator", k => `
         justify-content: center;
         width: 28px;
         height: 28px;
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         background: color-mix(in srgb, var(--warningMain) 12%, transparent);
         cursor: pointer;
         transition: background-color 120ms ease-in-out;

@@ -36,7 +36,7 @@ const NotifyBox = injectStyle("notify-box", k => `
         background-color: var(--errorMain);
         width: 32px;
         height: 32px;
-        border-radius: 999px;
+        border-radius: var(--m3-shape-full, 999px);
         animation: pulsate 0.7s infinite alternate;
     }
 

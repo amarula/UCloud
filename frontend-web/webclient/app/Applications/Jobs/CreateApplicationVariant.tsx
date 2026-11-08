@@ -212,7 +212,7 @@ const Container = injectStyle("application-variant-creation-container", key => `
         max-height: 180px;
         overflow-y: auto;
         border: 1px solid var(--borderColor);
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         background: var(--backgroundDefault);
     }
 

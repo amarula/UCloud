@@ -644,7 +644,7 @@ export const SelectorDialog = injectStyle("selector-dialog", k => `
         cursor: default;
         height: 500px;
         overflow-y: auto;
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         border: 1px solid var(--borderColor);
         background: var(--backgroundDefault);
         color: var(--textPrimary);
@@ -879,7 +879,7 @@ function computeV2ComponentCount(c: ProductV2Compute): string {
 export const SelectorBoxClass = injectStyle("selector-box", k => `
     ${k} {
         position: relative;
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         border: 1px solid var(--borderColor, #f00);
         width: 100%;
         user-select: none;

@@ -59,7 +59,7 @@ const ComposerActionButtonClass = injectStyleSimple("inference-composer-action",
     width: 32px;
     height: 32px;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--m3-shape-full, 999px);
     background: transparent;
     color: var(--textPrimary);
     display: inline-flex;
@@ -134,7 +134,7 @@ const ThreadListClass = injectStyle("inference-thread-list", k => `
         display: flex;
         align-items: center;
         gap: 4px;
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         background: transparent;
     }
 
@@ -651,7 +651,7 @@ const PlaygroundWorkspaceClass = injectStyle("inference-playground-workspace", k
         flex-direction: column;
         gap: 16px;
         padding: 16px;
-        border-radius: 18px;
+        border-radius: var(--m3-shape-large, 18px);
         border: 1px solid var(--borderColor);
         background: var(--playground-panel, transparent);
     }
@@ -664,7 +664,7 @@ const PlaygroundWorkspaceClass = injectStyle("inference-playground-workspace", k
         display: flex;
         flex-direction: column;
         gap: 16px;
-        border-radius: 16px;
+        border-radius: var(--m3-shape-large, 16px);
         padding: 16px;
         border: 1px solid var(--borderColor);
         background: var(--playground-panel, transparent);

@@ -159,7 +159,7 @@ const CreatorMainIslandClass = injectStyle("creator-main-island", k => `
         min-width: 0;
         overflow: hidden;
         border: 1px solid var(--borderColor);
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         background: var(--backgroundDefault);
     }
 
@@ -223,7 +223,7 @@ const CreatorPanelIslandClass = injectStyle("creator-panel-island", k => `
         position: relative;
         overflow: hidden;
         border: 1px solid var(--borderColor);
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         background: var(--backgroundDefault);
     }
 
@@ -1766,7 +1766,7 @@ const CreatorCardIslandClass = injectStyle("creator-card-island", k => `
         background: var(--backgroundCard);
         box-shadow: var(--defaultShadow);
         border: var(--defaultCardBorder);
-        border-radius: 10px;
+        border-radius: var(--m3-shape-medium, 10px);
         padding: 20px;
         box-sizing: border-box;
     }

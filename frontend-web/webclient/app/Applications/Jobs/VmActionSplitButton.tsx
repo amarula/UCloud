@@ -48,7 +48,7 @@ export const SecondarySplitDropdownTrigger = injectStyle("secondary-split-dropdo
         position: relative;
         width: 35px;
         height: 35px;
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         user-select: none;
         -webkit-user-select: none;
         background: var(--secondaryMain);
@@ -87,7 +87,7 @@ export const PrimarySplitDropdownTrigger = injectStyle("primary-split-dropdown-t
         position: relative;
         width: 35px;
         height: 35px;
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         user-select: none;
         -webkit-user-select: none;
         background: var(--primaryMain);

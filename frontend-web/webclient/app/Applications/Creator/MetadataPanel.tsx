@@ -1464,7 +1464,7 @@ const CategoryFieldClass = injectStyle("category-field", cl => `
         width: 100%;
         padding: 8px 10px;
         border: 1px solid var(--borderColor);
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         background: var(--backgroundDefault);
         cursor: pointer;
         text-align: left;
@@ -1521,7 +1521,7 @@ const GroupDropdownClass = injectStyle("group-dropdown", cl => `
         overflow-y: auto;
         padding: 6px;
         border: 1px solid var(--borderColor);
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         background: var(--backgroundDefault);
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
@@ -1536,7 +1536,7 @@ const GroupDropdownRowClass = injectStyle("group-dropdown-row", cl => `
         width: 100%;
         padding: 8px 10px;
         border: 1px solid var(--borderColor);
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         background: var(--backgroundDefault);
         cursor: pointer;
         text-align: left;
@@ -2075,7 +2075,7 @@ const PanelInputClass = injectStyle("creator-panel-input-meta", k => `
 
 const SshHighlightWrapperClass = injectStyle("creator-ssh-highlight-wrapper", k => `
     ${k} {
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         padding: 2px 4px;
         margin: -2px -4px;
         transition: box-shadow 0.2s ease;
@@ -2115,7 +2115,7 @@ const WidgetDrawerButtonClass = injectStyle("creator-drawer-button", k => `
         width: 100%;
         padding: 8px 10px;
         border: 1px solid var(--borderColor);
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         background: var(--backgroundCard);
         cursor: pointer;
         text-align: left;

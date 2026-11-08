@@ -37,7 +37,7 @@ const InvocationHelpClass = injectStyle("creator-invocation-help", k => `
 
     ${k} > div :not(pre) > code {
         background: var(--creator-help-inline-code-background);
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         padding: .2em .4em;
         font-size: 85%;
         font-variant-ligatures: none;

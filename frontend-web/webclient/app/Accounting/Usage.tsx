@@ -158,7 +158,7 @@ export function header<T>(key: keyof T, value: string, defaultChecked?: boolean)
 export const PeriodStyle = injectStyle("period-selector", k => `
     ${k} {
         border: 1px solid var(--borderColor);
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         padding: 6px 12px;
         display: flex;
     }

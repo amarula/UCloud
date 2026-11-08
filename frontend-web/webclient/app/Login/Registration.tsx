@@ -134,7 +134,7 @@ const Styling = injectStyle("styling", k => `
     color: white;
     margin-bottom: 32px;
     padding: 16px;
-    border-radius: 8px;
+    border-radius: var(--m3-shape-small, 8px);
     width: 100%;
     text-align: center;
   }

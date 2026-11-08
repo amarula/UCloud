@@ -128,7 +128,7 @@ const CliWizardClass = injectStyle("cli-download-wizard", k => `
         min-width: 0;
         padding: 16px;
         border: 1px solid var(--borderColor);
-        border-radius: 10px;
+        border-radius: var(--m3-shape-medium, 10px);
         background: var(--backgroundCard);
     }
 

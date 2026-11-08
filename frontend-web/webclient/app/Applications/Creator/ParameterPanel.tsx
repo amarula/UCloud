@@ -152,7 +152,7 @@ export const PanelSectionClass = injectStyle("creator-panel-section-shared", k =
     ${k} > .panel-section-header > .panel-section-title:focus-visible {
         outline: 2px solid var(--primaryMain);
         outline-offset: 2px;
-        border-radius: 4px;
+        border-radius: var(--m3-shape-extra-small, 4px);
     }
 
     ${k} > .panel-section-body {
@@ -205,7 +205,7 @@ const ToggleRowClass = injectStyle("creator-toggle-row", k => `
         min-height: 32px;
         cursor: pointer;
         user-select: none;
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         padding: 2px 4px;
         margin: -2px -4px;
         transition: box-shadow 0.2s ease;
@@ -247,7 +247,7 @@ injectStyle("creator-highlight-global", () => `
     .creator-highlight-active {
         --creatorHighlightColor: var(--primaryMain);
         animation: creator-pulse-glow 2s ease-out 1;
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
     }
 
     html.dark .creator-highlight-active {
@@ -905,7 +905,7 @@ const EnumOptionRowClass = injectStyle("creator-enum-option-row", k => `
         align-items: center;
         gap: 6px;
         padding: 8px;
-        border-radius: 4px;
+        border-radius: var(--m3-shape-extra-small, 4px);
         transition: opacity 0.15s ease;
     }
 

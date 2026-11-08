@@ -201,7 +201,7 @@ const EditorClass = injectStyle("procedural-logo-editor", k => `
         align-items: center;
         justify-content: center;
         gap: 18px;
-        border-radius: 12px;
+        border-radius: var(--m3-shape-medium, 12px);
         background: var(--backgroundCard);
         border: 1px solid var(--borderColor);
         min-height: 0;
@@ -242,7 +242,7 @@ const EditorClass = injectStyle("procedural-logo-editor", k => `
         color: var(--textPrimary);
         background: var(--backgroundDefault);
         border: 1px solid var(--borderColor);
-        border-radius: 7px;
+        border-radius: var(--m3-shape-small, 7px);
         cursor: pointer;
         font: inherit;
     }

@@ -222,7 +222,7 @@ const YamlEditorHostClass = injectStyle("creator-yaml-editor-host", k => `
         flex: 1 1 auto;
         min-height: 0;
         width: 100%;
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         overflow: hidden;
         border: 1px solid var(--borderColor);
     }

@@ -300,7 +300,7 @@ const JobSubmissionSummaryClass = injectStyle("job-submission-summary", key => `
             margin: 0;
             padding: 12px 16px;
             border: 1px solid var(--borderColor);
-            border-radius: 8px;
+            border-radius: var(--m3-shape-small, 8px);
             background: var(--backgroundDefault);
             box-shadow: var(--defaultShadow);
         }

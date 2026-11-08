@@ -1299,7 +1299,7 @@ const StatusBadge = injectStyle("vm-status-badge", k => `
     ${k} {
         display: inline-flex;
         align-items: center;
-        border-radius: 999px;
+        border-radius: var(--m3-shape-full, 999px);
         font-weight: 600;
         padding: 6px 12px;
         background: color-mix(in srgb, var(--primaryMain) 20%, transparent);
@@ -1454,7 +1454,7 @@ const VmTimelineRow = injectStyle("vm-timeline-row", k => `
         grid-template-columns: 140px 1fr;
         gap: 10px;
         padding: 8px 10px;
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         background: color-mix(in srgb, var(--primaryMain) 8%, transparent);
     }
 

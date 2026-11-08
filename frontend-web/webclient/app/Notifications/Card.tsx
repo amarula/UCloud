@@ -172,7 +172,7 @@ const Style = injectStyle("notification", k => `
 
     ${k} > .${CardClass} {
         padding: 8px;
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
     }
 
     ${k} .notification-inner .notification-body {

@@ -130,7 +130,7 @@ const GrantSourcesClass = injectStyle("grant-sources", k => `
     ${k} > .grant-source-panel {
         background: var(--backgroundCard);
         border: 1px solid var(--borderColor);
-        border-radius: 10px;
+        border-radius: var(--m3-shape-medium, 10px);
         display: flex;
         flex-direction: column;
         min-width: 0;

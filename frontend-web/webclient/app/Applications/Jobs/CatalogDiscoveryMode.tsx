@@ -20,7 +20,7 @@ const triggerClass = injectStyle("discovery-mode-trigger", k => `
     ${k} {
         background: var(--primaryMain);
         color: var(--primaryContrast);
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         padding: 6px 12px;
         display: flex;
         user-select: none;

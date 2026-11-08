@@ -1327,7 +1327,7 @@ const SyncthingMainClass = injectStyle("syncthing-main", k => `
         gap: 14px;
         padding: 10px 12px;
         margin: -10px -12px;
-        border-radius: 10px;
+        border-radius: var(--m3-shape-medium, 10px);
         background: transparent;
         transition: background-color 120ms ease;
     }
@@ -1343,7 +1343,7 @@ const SyncthingMainClass = injectStyle("syncthing-main", k => `
         display: grid;
         place-items: center;
         border: 1px solid var(--borderColor);
-        border-radius: 10px;
+        border-radius: var(--m3-shape-medium, 10px);
         background: var(--backgroundCard);
     }
 
@@ -1402,7 +1402,7 @@ const SyncthingMainClass = injectStyle("syncthing-main", k => `
     ${k} .sync-live-badge {
         flex: 0 0 auto;
         padding: 1px 7px;
-        border-radius: 999px;
+        border-radius: var(--m3-shape-full, 999px);
         background: var(--rowHover);
         color: var(--textSecondary);
         font-size: 11px;
@@ -1487,7 +1487,7 @@ const SyncthingMainClass = injectStyle("syncthing-main", k => `
         align-items: center;
         gap: 14px;
         padding: 12px;
-        border-radius: 10px;
+        border-radius: var(--m3-shape-medium, 10px);
         background: var(--rowHover);
     }
 
@@ -1663,7 +1663,7 @@ const AddDeviceWizardClass = injectStyle("add-device-wizard", k => `
         margin-bottom: 20px;
         padding: 12px 16px;
         border: 1px solid var(--warningMain);
-        border-radius: 10px;
+        border-radius: var(--m3-shape-medium, 10px);
         background: var(--backgroundCard);
     }
 
@@ -1756,7 +1756,7 @@ const AddDeviceWizardClass = injectStyle("add-device-wizard", k => `
         max-height: none;
         padding: 4px;
         border: 2px solid var(--borderColorHover);
-        border-radius: 10px;
+        border-radius: var(--m3-shape-medium, 10px);
         background: var(--backgroundDefault);
         box-shadow: var(--defaultShadow);
     }

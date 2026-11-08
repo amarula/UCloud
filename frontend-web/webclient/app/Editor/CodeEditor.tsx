@@ -498,7 +498,7 @@ const StatusModeBadge = injectStyle("editor-status-mode-badge", k => `
         align-items: center;
         height: 24px;
         padding: 0 8px;
-        border-radius: 999px;
+        border-radius: var(--m3-shape-full, 999px);
         background: color-mix(in srgb, var(--textPrimary) 12%, transparent);
         font-size: 12px;
         white-space: nowrap;

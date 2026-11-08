@@ -288,7 +288,7 @@ const EditorClass = injectStyle("editor", k => `
         min-width: 600px;
         overflow: hidden;
         border: 1px solid var(--borderColor);
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         background: var(--backgroundDefault);
     }
     
@@ -325,7 +325,7 @@ const EditorLoadingSidebar = injectStyle("editor-loading-sidebar", k => `
         flex: 0 0 250px;
         box-sizing: border-box;
         border: 1px solid var(--borderColor);
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         background: var(--backgroundDefault);
     }
 `);
@@ -1162,7 +1162,7 @@ const SyntaxSelector = injectStyle("editor-syntax-selector", k => `
         display: inline-flex;
         align-items: center;
         height: 24px;
-        border-radius: 999px;
+        border-radius: var(--m3-shape-full, 999px);
         overflow: hidden;
     }
 
@@ -1385,7 +1385,7 @@ const StatusPosition = injectStyle("editor-status-position", k => `
         height: 24px;
         padding: 0 4px;
         border: 0;
-        border-radius: 4px;
+        border-radius: var(--m3-shape-extra-small, 4px);
         background: transparent;
         color: inherit;
         cursor: pointer;

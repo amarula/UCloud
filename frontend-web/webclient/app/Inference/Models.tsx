@@ -251,7 +251,7 @@ const pageStyle = injectStyle("inference-models-page", k => `
         align-items: center;
         background: var(--backgroundDefault);
         border: 1px solid rgba(148, 163, 184, 0.28);
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         color: var(--textPrimary);
         cursor: pointer;
         display: inline-flex;
@@ -291,7 +291,7 @@ const pageStyle = injectStyle("inference-models-page", k => `
         align-items: center;
         background: var(--backgroundDefault);
         border: 1px solid rgba(148, 163, 184, 0.34);
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         box-sizing: border-box;
         color: var(--textPrimary);
         cursor: pointer;
@@ -332,7 +332,7 @@ const pageStyle = injectStyle("inference-models-page", k => `
     ${k} .model-card {
         background: var(--backgroundCard);
         border: 1px solid rgba(148, 163, 184, 0.28);
-        border-radius: 18px;
+        border-radius: var(--m3-shape-large, 18px);
         color: var(--textPrimary);
         display: flex;
         flex-direction: column;
@@ -469,7 +469,7 @@ const pageStyle = injectStyle("inference-models-page", k => `
     ${k} .consume-number {
         align-items: center;
         background: var(--primaryMain);
-        border-radius: 14px;
+        border-radius: var(--m3-shape-full, 14px);
         color: white;
         display: flex;
         font-weight: 700;

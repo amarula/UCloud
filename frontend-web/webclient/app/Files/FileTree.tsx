@@ -425,7 +425,7 @@ const FileTreeClass = injectStyle("file-tree", k => `
         flex-shrink: 0;
         overflow: hidden;
         border: 1px solid var(--borderColor);
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         background: var(--backgroundDefault);
     }
 

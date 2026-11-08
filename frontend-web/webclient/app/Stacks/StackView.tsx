@@ -673,7 +673,7 @@ const JobStateBadge = injectStyle("stack-view-job-state-badge", k => `
         display: inline-flex;
         width: fit-content;
         white-space: nowrap;
-        border-radius: 999px;
+        border-radius: var(--m3-shape-full, 999px);
         padding: 2px 10px;
         background: var(--rowHover);
         color: var(--textPrimary);

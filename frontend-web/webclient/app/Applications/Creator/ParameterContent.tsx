@@ -773,7 +773,7 @@ const ParameterRowWrapperClass = injectStyle("creator-parameter-row", k => `
         column-gap: 0;
         align-items: start;
         border: 2px solid transparent;
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         padding: 2px;
         cursor: grab;
         touch-action: none;
@@ -875,7 +875,7 @@ const FeatureCardIslandClass = injectStyle("creator-feature-card", k => `
         background: var(--backgroundCard);
         box-shadow: var(--defaultShadow);
         border: var(--defaultCardBorder);
-        border-radius: 10px;
+        border-radius: var(--m3-shape-medium, 10px);
         padding: 20px;
         box-sizing: border-box;
     }
@@ -889,7 +889,7 @@ const FeatureCardIslandClass = injectStyle("creator-feature-card", k => `
 const FeatureSectionWrapperClass = injectStyle("creator-feature-section", k => `
     ${k} {
         cursor: pointer;
-        border-radius: 6px;
+        border-radius: var(--m3-shape-small, 6px);
         transition: background-color 0.15s ease;
     }
 

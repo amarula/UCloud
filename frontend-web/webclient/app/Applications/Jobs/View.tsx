@@ -844,7 +844,7 @@ const InterfaceSelectorTrigger = injectStyle("interface-selector-trigger", k => 
         position: relative;
         width: 35px;
         height: 35px;
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         user-select: none;
         -webkit-user-select: none;
         background: var(--primaryMain);

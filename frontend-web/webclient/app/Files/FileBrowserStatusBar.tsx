@@ -67,7 +67,7 @@ const StatusStyle = injectStyle("file-browser-status", k => `
         width: clamp(120px, 15.5vw, 220px); 
         height: 12px; 
         overflow: hidden; 
-        border-radius: 4px; 
+        border-radius: var(--m3-shape-extra-small, 4px); 
         background: var(--borderColor);
     }
         

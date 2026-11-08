@@ -478,7 +478,7 @@ func (m *tuiMenu) homeTab(b *strings.Builder, bodyContainer lipgloss.Style, body
 		link := base.Underline(true).Render("https://ucloud.localhost.direct/")
 
 		subtitle := lipgloss.NewStyle().Bold(true).
-			Foreground(lipgloss.Color("#389F1A")).
+			Foreground(green).
 			Render(lipgloss.JoinHorizontal(lipgloss.Top, checkmark, link))
 
 		statusLeft := base.Bold(true).Width(bodyWidth - lipgloss.Width(subtitle)).Render("Status")
@@ -798,19 +798,21 @@ func (m *tuiMenu) View() string {
 // =====================================================================================================================
 
 var (
-	normal     = lipgloss.Color("#ffffff")
-	subtle     = lipgloss.AdaptiveColor{Light: "#D9DCCF", Dark: "#767676"}
+	subtle     = lipgloss.AdaptiveColor{Light: "#8C8C8C", Dark: "#767676"}
 	highlight  = lipgloss.AdaptiveColor{Light: "#874BFD", Dark: "#2261cb"}
 	ucloudBlue = lipgloss.Color("#2261cb")
-	red        = lipgloss.Color("#E11005")
-	green      = lipgloss.Color("#389F1A")
-	yellow     = lipgloss.Color("#E6B704")
+	red        = lipgloss.AdaptiveColor{Light: "#C40D03", Dark: "#E11005"}
+	green      = lipgloss.AdaptiveColor{Light: "#2A7A12", Dark: "#389F1A"}
+	yellow     = lipgloss.AdaptiveColor{Light: "#8A6D00", Dark: "#E6B704"}
 
 	bannerStyle = lipgloss.NewStyle().Padding(1, 1, 0, 1)
 
-	base          = lipgloss.NewStyle().Foreground(normal)
-	bold          = lipgloss.NewStyle().Foreground(normal).Bold(true)
-	activeSection = bold.Background(lipgloss.Color("#ffffff")).Foreground(lipgloss.Color("#000000"))
+	// NOTE: Regular text does not set an explicit foreground color. This keeps the UI readable regardless of
+	// whether the terminal uses a light or dark background. The active selection uses reverse video for the
+	// same reason.
+	base          = lipgloss.NewStyle()
+	bold          = lipgloss.NewStyle().Bold(true)
+	activeSection = bold.Reverse(true)
 
 	header = base.
 		Bold(true).

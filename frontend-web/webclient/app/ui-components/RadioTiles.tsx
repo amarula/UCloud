@@ -20,7 +20,8 @@ function RadioTilesContainer(props: React.PropsWithChildren<BoxProps>): React.Re
 }
 
 function RadioTile({labeled = true, ...props}: RadioTileProps): React.ReactNode {
-    const {height, label, icon, checked, disabled, fontSize, onChange, name, id} = props;
+    const {height, label, icon, checked, disabled, fontSize, onChange, name, id, error, errorId} = props;
+    const hasError = error === true || (typeof error === "string" && error !== "");
 
     return (
         <div
@@ -28,6 +29,7 @@ function RadioTile({labeled = true, ...props}: RadioTileProps): React.ReactNode 
             style={{height: extractSize(height), width: extractSize(height), fontSize: extractSize(fontSize)}}
             data-checked={checked}
             data-disabled={disabled}
+            data-error={hasError}
         >
             <input
                 type="radio"
@@ -37,6 +39,8 @@ function RadioTile({labeled = true, ...props}: RadioTileProps): React.ReactNode 
                 checked={checked}
                 disabled={disabled}
                 onChange={onChange}
+                aria-invalid={hasError ? true : undefined}
+                aria-describedby={hasError ? errorId : undefined}
             />
 
             <div className={RadioTileIconClass}>
@@ -62,6 +66,9 @@ interface RadioTileWrapProps {
     height: number;
     checked: boolean;
     disabled?: boolean;
+    /** Marks the tile group as invalid. The message itself is rendered by the surrounding field. */
+    error?: boolean | string;
+    errorId?: string;
 }
 
 const RadioTileIconClass = injectStyle("radio-tile-icon", () => ``);
@@ -127,6 +134,20 @@ const RadioTileClass = injectStyle("radio-tile", k => `
         border: 1px solid var(--borderColor);
         color: var(--textPrimary, #f00);
         transition: background-color 300ms ease;
+    }
+
+    ${k}[data-error="true"] .${RadioTileIconClass} {
+        border-color: var(--errorMain, #f00);
+        color: var(--errorMain, #f00);
+    }
+
+    :where(html.m3) ${k} .${RadioTileIconClass} {
+        border-radius: var(--m3-shape-small);
+    }
+
+    :where(html.m3) ${k}[data-error="true"] .${RadioTileIconClass} {
+        border-color: var(--m3-error);
+        color: var(--m3-error);
     }
 `);
 

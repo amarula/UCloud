@@ -4,6 +4,8 @@ import {classConcat, injectStyle} from "@/Unstyled";
 import * as React from "react";
 import Box from "@/ui-components/Box";
 import {BoxProps} from "./Types";
+import {FieldError} from "./Field";
+import {joinIds} from "./formProps";
 
 export const DatePickerClass = injectStyle("date-picker", k => `
     ${k} {
@@ -25,6 +27,10 @@ export const DatePickerClass = injectStyle("date-picker", k => `
     
     ${k}::placeholder {
         color: var(--borderColor, #f00);
+    }
+
+    ${k}[aria-invalid="true"] {
+        border-color: var(--errorMain, #f00);
     }
 
     
@@ -52,10 +58,39 @@ export const DatePickerClass = injectStyle("date-picker", k => `
     :where(html.m3) ${k}::placeholder {
         color: var(--m3-on-surface-variant);
     }
+
+    :where(html.m3) ${k}[aria-invalid="true"] {
+        border-color: var(--m3-error);
+    }
 `);
 
-export const DatePicker: React.FunctionComponent<DatePickerProps & BoxProps> = props => {
-    return <Box {...props}><ReactDatePicker {...props} className={classConcat(DatePickerClass, props.className)} /></Box>;
+export interface DatePickerFieldProps {
+    /** Marks the field as invalid. A string value is also rendered as an inline error message. */
+    error?: boolean | string;
+    errorId?: string;
+    hideInlineError?: boolean;
+}
+
+export const DatePicker: React.FunctionComponent<DatePickerProps & BoxProps & DatePickerFieldProps> = props => {
+    const {error, errorId, hideInlineError, ...rest} = props;
+    const generatedId = React.useId();
+    const errorMessage = typeof error === "string" && error !== "" ? error : undefined;
+    const hasError = error === true || errorMessage !== undefined;
+    const resolvedErrorId = errorMessage === undefined
+        ? undefined
+        : errorId ?? (rest.id ? `${rest.id}-error` : `date-picker-error-${generatedId}`);
+
+    return <Box {...rest}>
+        <ReactDatePicker
+            {...rest}
+            className={classConcat(DatePickerClass, rest.className)}
+            aria-invalid={rest["aria-invalid"] ?? (hasError ? "true" : undefined)}
+            aria-describedby={joinIds(rest["aria-describedby"], errorMessage === undefined ? undefined : resolvedErrorId)}
+        />
+        {errorMessage === undefined || hideInlineError ? null : (
+            <FieldError id={resolvedErrorId}>{errorMessage}</FieldError>
+        )}
+    </Box>;
 };
 
 DatePicker.displayName = "DatePicker";

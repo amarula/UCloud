@@ -10,6 +10,7 @@ import {
 } from "@/ui-components";
 import * as Heading from "@/ui-components/Heading";
 import Input from "@/ui-components/Input";
+import {MandatoryField, FieldError} from "@/ui-components/Field";
 import {useEffect, useRef} from "react";
 import {Spacer} from "@/ui-components/Spacer";
 import {ErrorWrapper} from "@/ui-components/Error";
@@ -19,7 +20,6 @@ import LoadingIcon from "@/LoadingIcon/LoadingIcon";
 import {injectStyle, injectStyleSimple, makeKeyframe} from "./Unstyled";
 import AppRoutes from "./Routes";
 import {SITE_DOCUMENTATION_URL} from "../site.config.json";
-import {TextP, TextSpan} from "@/ui-components/Text";
 import {sendFailureNotification} from "./Notifications";
 
 enum KeyCode {
@@ -99,7 +99,11 @@ interface InputDialog {
     placeholder?: string;
     cancelText?: string;
     confirmText?: string;
-    validator?: (val: string) => boolean;
+    /**
+     * Validates the value before the dialog can be submitted. Returning a string shows that message
+     * inline; returning `false` uses `validationFailureMessage`; `true` means valid.
+     */
+    validator?: (val: string) => boolean | string;
     validationFailureMessage?: string;
     addToFront?: boolean;
     type?: "input" | "textarea";
@@ -130,17 +134,39 @@ export async function addStandardInputDialog({
     style,
 }: InputDialog): Promise<{result: string}> {
     if (type === "input" && rows != undefined) console.warn("Rows has no function if type = input.");
-    return new Promise((resolve, reject) => dialogStore.addDialog(
-        <form className={StandardInputDialogClass} onSubmit={
-            e => {
-                stopPropagationAndPreventDefault(e);
-                const elem = document.querySelector("#dialog-input") as HTMLInputElement;
-                if (validator(elem.value)) {
-                    dialogStore.success();
-                    return resolve({result: elem.value});
-                } else sendFailureNotification(validationFailureMessage);
+
+    const runValidator = (value: string): string | null => {
+        const result = validator(value);
+        if (result === true) return null;
+        return typeof result === "string" && result !== "" ? result : validationFailureMessage;
+    };
+
+    let resolveDialog: (value: {result: string}) => void = () => undefined;
+    let rejectDialog: (reason?: unknown) => void = () => undefined;
+    const result = new Promise<{result: string}>((resolve, reject) => {
+        resolveDialog = resolve;
+        rejectDialog = reject;
+    });
+
+    function StandardInputDialog(): React.ReactElement {
+        const [error, setError] = React.useState<string | null>(null);
+
+        const onSubmit = (e: React.FormEvent): void => {
+            stopPropagationAndPreventDefault(e);
+            const elem = document.getElementById("dialog-input") as HTMLInputElement | HTMLTextAreaElement | null;
+            const value = elem?.value ?? "";
+            const message = runValidator(value);
+            if (message === null) {
+                dialogStore.success();
+                resolveDialog({result: value});
+            } else {
+                setError(message);
+                sendFailureNotification(message);
+                elem?.focus();
             }
-        }>
+        };
+
+        return <form className={StandardInputDialogClass} onSubmit={onSubmit} noValidate>
             <div className={StandardInputDialogContentClass}>
                 <Heading.h3>{title}</Heading.h3>
                 {title ? <Divider /> : null}
@@ -153,6 +179,10 @@ export async function addStandardInputDialog({
                     style={{resize}}
                     placeholder={placeholder}
                     autoFocus
+                    error={error ?? undefined}
+                    onChange={() => {
+                        if (error !== null) setError(null);
+                    }}
                 />
             </div>
             <Flex justifyContent="end" px={"20px"} py={"12px"} margin={"auto -20px -20px"} background={"var(--dialogToolbar)"} gap={"8px"}>
@@ -161,7 +191,11 @@ export async function addStandardInputDialog({
                     {confirmText}
                 </Button>
             </Flex>
-        </form>, () => reject({cancelled: true}), addToFront, style));
+        </form>;
+    }
+
+    dialogStore.addDialog(<StandardInputDialog />, () => rejectDialog({cancelled: true}), addToFront, style);
+    return result;
 }
 
 const StandardInputDialogClass = injectStyleSimple("standard-input-dialog", `
@@ -472,7 +506,7 @@ export function OverallocationLink(props: React.PropsWithChildren): React.ReactN
     </ExternalLink>
 }
 
-export const MandatoryField: React.FunctionComponent = () => <TextSpan title="Required" ml="4px" bold color="errorMain">*</TextSpan>;
+export {MandatoryField};
 
 
 interface GenericInputFieldProps {
@@ -507,19 +541,35 @@ function GenericInputField(props: GenericInputFieldProps): React.ReactElement {
             </Flex>
         </Label>
         {props.children}
-        {props.error ? <TextP color={"errorMain"}>{props.error}</TextP> : null}
+        {props.error ? <FieldError id={`${props.name}-error`}>{props.error}</FieldError> : null}
         {props.description ? <Markdown>{props.description}</Markdown> : null}
     </Box>;
 }
 
 export function GenericTextField(props: GenericInputFieldProps): React.ReactElement {
+    const invalid = props.error !== undefined && props.error !== "";
     return <GenericInputField {...props}>
-        <Input id={props.name} placeholder={props.placeholder} />
+        <Input
+            id={props.name}
+            placeholder={props.placeholder}
+            error={invalid}
+            aria-invalid={invalid ? true : undefined}
+            aria-describedby={invalid ? `${props.name}-error` : undefined}
+        />
     </GenericInputField>
 }
 
 export function GenericTextArea(props: GenericInputFieldProps): React.ReactElement {
+    const invalid = props.error !== undefined && props.error !== "";
     return <GenericInputField {...props}>
-        <TextArea width={"100%"} rows={5} id={props.name} placeholder={props.placeholder} />
+        <TextArea
+            width={"100%"}
+            rows={5}
+            id={props.name}
+            placeholder={props.placeholder}
+            error={invalid}
+            aria-invalid={invalid ? true : undefined}
+            aria-describedby={invalid ? `${props.name}-error` : undefined}
+        />
     </GenericInputField>
 }

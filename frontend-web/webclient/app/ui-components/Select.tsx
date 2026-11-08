@@ -1,11 +1,16 @@
 import * as React from "react";
 import Flex from "./Flex";
 import Icon, {IconClass} from "./Icon";
-import {injectStyle, unbox} from "@/Unstyled";
+import {classConcat, injectStyle, unbox} from "@/Unstyled";
 import {BoxProps} from "@/ui-components/Types";
+import {extractDomProps, joinIds} from "./formProps";
+import {FieldError} from "./Field";
 
 export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
-    error?: boolean;
+    /** Marks the field as invalid. A string value is also rendered as an inline error message. */
+    error?: boolean | string;
+    errorId?: string;
+    hideInlineError?: boolean;
     selectRef?: React.RefObject<HTMLSelectElement | null>;
     slim?: boolean;
 }
@@ -49,7 +54,7 @@ const SelectClass = injectStyle("select", k => `
         color: var(--textSecondary);
     }
     
-    ${k}[data-error="true"], ${k}:invalid:not(:placeholder-shown) {
+    ${k}[data-error="true"] {
         border-color: var(--errorMain, #f00);
     }
 
@@ -86,8 +91,7 @@ const SelectClass = injectStyle("select", k => `
         box-shadow: 0 0 0 1px var(--m3-primary);
     }
 
-    :where(html.m3) ${k}[data-error="true"],
-    :where(html.m3) ${k}:invalid:not(:placeholder-shown) {
+    :where(html.m3) ${k}[data-error="true"] {
         border-color: var(--m3-error);
     }
 
@@ -103,18 +107,41 @@ const SelectClass = injectStyle("select", k => `
 `);
 
 const Select: React.FunctionComponent<SelectProps & BoxProps> = props => {
-    const {slim, error, selectRef, flexShrink, flexBasis, ...cleanProps} = props;
+    const generatedId = React.useId();
+    const errorMessage = typeof props.error === "string" && props.error !== "" ? props.error : undefined;
+    const hasError = props.error === true || errorMessage !== undefined;
+    const errorId = errorMessage === undefined
+        ? undefined
+        : props.errorId ?? (props.id ? `${props.id}-error` : `select-error-${generatedId}`);
+
+    const domProps = extractDomProps(props);
+    if (props.style) domProps["style"] = props.style;
+    domProps["data-slim"] = (props.slim === true).toString();
+    domProps["data-error"] = hasError;
+    domProps["aria-invalid"] = props["aria-invalid"] ?? (hasError ? true : undefined);
+    domProps["aria-describedby"] = joinIds(props["aria-describedby"], errorMessage === undefined ? undefined : errorId);
+    if (errorMessage !== undefined) domProps["aria-errormessage"] = errorId;
+    domProps["className"] = classConcat(SelectClass, props.className);
 
     const boxProps = {...props};
     if (props.width == null) {
         boxProps["width"] = "100%";
     }
+    const boxStyle = unbox(boxProps);
 
-    return <Flex alignItems="center" style={unbox(boxProps)}>
-        <select className={SelectClass} {...cleanProps} ref={selectRef}
-            data-slim={(slim === true).toString()} data-error={(error === true).toString()} />
+    const control = <Flex alignItems="center" style={{width: "100%"}}>
+        <select {...domProps} ref={props.selectRef}>{props.children}</select>
         <Icon name="heroChevronDown" size="14px" />
     </Flex>;
+
+    if (errorMessage === undefined || props.hideInlineError) {
+        return <div style={boxStyle}>{control}</div>;
+    }
+
+    return <div style={boxStyle}>
+        {control}
+        <FieldError id={errorId}>{errorMessage}</FieldError>
+    </div>;
 };
 
 export default Select;

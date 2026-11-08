@@ -8,6 +8,14 @@ import {Flex, Icon, Input, Relative} from "@/ui-components/index";
 import {FilterInputClass} from "@/Project/ProjectSwitcher";
 import {ShortcutClass} from "@/ui-components/ResourceBrowserStyle";
 import Box from "@/ui-components/Box";
+import {FieldError} from "./Field";
+
+export interface RichSelectFieldProps {
+    /** Marks the control as invalid. A string value is also rendered as an inline error message. */
+    error?: boolean | string;
+    errorId?: string;
+    hideInlineError?: boolean;
+}
 
 export type RichSelectChildComponent<T> = React.FunctionComponent<RichSelectProps<T>>;
 
@@ -175,7 +183,14 @@ export function RichSelect<T, K extends keyof T>(props: {
     focusable?: boolean;
     autoFocus?: boolean;
     triggerAriaLabel?: string;
-} & DataAttributes): React.ReactNode {
+} & DataAttributes & RichSelectFieldProps): React.ReactNode {
+    const generatedId = React.useId();
+    const errorMessage = typeof props.error === "string" && props.error !== "" ? props.error : undefined;
+    const hasError = props.error === true || errorMessage !== undefined;
+    const resolvedErrorId = errorMessage === undefined
+        ? undefined
+        : props.errorId ?? `rich-select-error-${generatedId}`;
+
     const [query, setQuery] = useState("");
     const closeFn = useRef<() => void>(doNothing);
     const triggerRef = useRef<HTMLDivElement>(null);
@@ -252,7 +267,10 @@ export function RichSelect<T, K extends keyof T>(props: {
             <props.FullRenderSelected element={props.selected} onSelect={doNothing} />
             :
             props.RenderSelected ?
-                <div className={TriggerClass} data-rich-select-trigger="true" style={{width: props.fullWidth ? "100%" : (props.dropdownWidth ?? "500px"), minWidth: 0}} ref={mergeRefs(triggerRef, props.triggerRef)}>
+                <div className={TriggerClass} data-rich-select-trigger="true" style={{width: props.fullWidth ? "100%" : (props.dropdownWidth ?? "500px"), minWidth: 0}} ref={mergeRefs(triggerRef, props.triggerRef)}
+                    data-error={hasError}
+                    aria-invalid={hasError ? true : undefined}
+                    aria-describedby={errorMessage === undefined ? undefined : resolvedErrorId}>
                     <props.RenderSelected element={props.selected} onSelect={doNothing} />
                     {props.shortcutHint ?
                         <span className={RichSelectShortcutClass}><div className={ShortcutClass}>{props.shortcutHint}</div></span> :
@@ -266,7 +284,7 @@ export function RichSelect<T, K extends keyof T>(props: {
         return trigger;
     }
 
-    return <ClickableDropdown
+    const picker = <ClickableDropdown
         {...unboxDataTags(props)}
         trigger={trigger}
         onOpeningTriggerClick={onTriggerClick}
@@ -366,6 +384,12 @@ export function RichSelect<T, K extends keyof T>(props: {
             </div>
         </div>
     </ClickableDropdown>;
+
+    if (errorMessage === undefined || props.hideInlineError) return picker;
+    return <div>
+        {picker}
+        <FieldError id={resolvedErrorId}>{errorMessage}</FieldError>
+    </div>;
 }
 
 const ResultWrapperClass = injectStyle("rich-select-result-wrapper", k => `
@@ -405,6 +429,14 @@ const TriggerClass = injectStyle("rich-select-trigger", k => `
 
     ${k}[data-omit-border="true"] {
         border: unset;
+    }
+
+    ${k}[data-error="true"] {
+        border-color: var(--errorMain, #f00);
+    }
+
+    :where(html.m3) ${k}[data-error="true"] {
+        border-color: var(--m3-error);
     }
 
     ${k} > svg {

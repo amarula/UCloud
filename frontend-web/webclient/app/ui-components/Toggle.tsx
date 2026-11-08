@@ -2,6 +2,7 @@ import * as React from "react";
 import {classConcat, injectStyle} from "@/Unstyled";
 import {useCallback, useEffect, useRef} from "react";
 import {ThemeColor} from "./theme";
+import {FieldError} from "./Field";
 
 interface ToggleProps {
     checked: boolean;
@@ -13,6 +14,11 @@ interface ToggleProps {
     colorAnimationDisabled?: boolean;
     disabled?: boolean;
     ariaLabel?: string;
+    id?: string;
+    /** Marks the toggle as invalid. A string value is also rendered as an inline error message. */
+    error?: boolean | string;
+    errorId?: string;
+    hideInlineError?: boolean;
 }
 
 const DEFAULT_TOGGLE_HEIGHT = 26;
@@ -26,7 +32,18 @@ export const Toggle: React.FC<ToggleProps> = ({
     colorAnimationDisabled = false,
     disabled = false,
     ariaLabel,
+    id,
+    error,
+    errorId,
+    hideInlineError,
 }) => {
+    const generatedId = React.useId();
+    const errorMessage = typeof error === "string" && error !== "" ? error : undefined;
+    const hasError = error === true || errorMessage !== undefined;
+    const resolvedErrorId = errorMessage === undefined
+        ? undefined
+        : errorId ?? (id ? `${id}-error` : `toggle-error-${generatedId}`);
+
     const checkedRef = useRef(checked);
     useEffect(() => {
         checkedRef.current = checked;
@@ -46,7 +63,8 @@ export const Toggle: React.FC<ToggleProps> = ({
     style["--scale"] = height / DEFAULT_TOGGLE_HEIGHT;
 
 
-    return <div
+    const control = <div
+        id={id}
         onClick={handler}
         onKeyDown={event => {
             if ((event.key === "Enter" || event.key === " ") && !event.metaKey && !event.ctrlKey && !event.altKey) handler(event);
@@ -55,14 +73,34 @@ export const Toggle: React.FC<ToggleProps> = ({
         aria-label={ariaLabel}
         aria-checked={checked}
         aria-disabled={disabled}
+        aria-invalid={hasError ? true : undefined}
+        aria-describedby={errorMessage === undefined ? undefined : resolvedErrorId}
+        aria-errormessage={errorMessage === undefined ? undefined : resolvedErrorId}
         tabIndex={disabled ? -1 : 0}
         style={style}
         data-is-active={checked}
-        className={classConcat(ToggleWrapperClass, colorAnimationDisabled ? "color-anim-disabled" : undefined, disabled ? "disabled" : undefined)}
+        className={classConcat(ToggleWrapperClass, colorAnimationDisabled ? "color-anim-disabled" : undefined, disabled ? "disabled" : undefined, hasError ? ErrorToggleClass : undefined)}
     >
         <div />
-    </div>
+    </div>;
+
+    if (errorMessage === undefined || hideInlineError) return control;
+    return <>
+        {control}
+        <FieldError id={resolvedErrorId}>{errorMessage}</FieldError>
+    </>;
 }
+
+const ErrorToggleClass = injectStyle("toggle-error", k => `
+    ${k} {
+        outline: 2px solid var(--errorMain, #f00);
+        outline-offset: 2px;
+    }
+
+    :where(html.m3) ${k} {
+        outline-color: var(--m3-error);
+    }
+`);
 
 const ToggleWrapperClass = injectStyle("toggle-wrapper", k => `
     ${k} {

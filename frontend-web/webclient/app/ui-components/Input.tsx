@@ -8,16 +8,26 @@ import {
     WidthProps
 } from "styled-system";
 import {ThemeColor} from "./theme";
-import {classConcat, extractEventHandlers, injectStyle, unbox, unboxDataTags} from "@/Unstyled";
+import {classConcat, injectStyle, unbox, unboxDataTags} from "@/Unstyled";
 import * as React from "react";
 import {Cursor} from "./Types";
+import {extractDomProps, joinIds} from "./formProps";
+import {FieldError} from "./Field";
 
 export interface InputProps extends BorderProps, BackgroundColorProps, SpaceProps, FontSizeProps, BorderRadiusProps, React.InputHTMLAttributes<HTMLInputElement> {
     leftLabel?: boolean;
     rightLabel?: boolean;
     id?: string;
     noBorder?: boolean;
-    error?: boolean;
+    /**
+     * Marks the field as invalid. Pass a string to also render an inline error message; `true` keeps
+     * the historical behaviour of only painting the border red.
+     */
+    error?: boolean | string;
+    /** Overrides the generated `${id}-error` id. */
+    errorId?: string;
+    /** Keeps `aria-invalid`/`aria-describedby` but does not render the inline message. */
+    hideInlineError?: boolean;
     overrideDisabledColor?: ThemeColor;
     rows?: number;
     inputRef?: React.RefObject<HTMLInputElement | null>;
@@ -57,7 +67,7 @@ export const InputClass = injectStyle("input", k => `
         color: var(--textSecondary);
     }
 
-    ${k}[data-error="true"], ${k}:invalid:not(:placeholder-shown) {
+    ${k}[data-error="true"] {
         border-color: var(--errorMain, #f00);
     }
 
@@ -110,13 +120,11 @@ export const InputClass = injectStyle("input", k => `
         color: var(--m3-on-surface-variant);
     }
 
-    :where(html.m3) ${k}[data-error="true"],
-    :where(html.m3) ${k}:invalid:not(:placeholder-shown) {
+    :where(html.m3) ${k}[data-error="true"] {
         border-color: var(--m3-error);
     }
 
-    :where(html.m3) ${k}[data-error="true"]:focus,
-    :where(html.m3) ${k}:invalid:not(:placeholder-shown):focus {
+    :where(html.m3) ${k}[data-error="true"]:focus {
         box-shadow: 0 0 0 1px var(--m3-error);
     }
 
@@ -128,55 +136,47 @@ export const InputClass = injectStyle("input", k => `
 `);
 
 const Input: React.FunctionComponent<InputProps & {as?: "input" | "textarea"; cursor?: Cursor}> = props => {
+    const generatedId = React.useId();
+    const errorMessage = typeof props.error === "string" && props.error !== "" ? props.error : undefined;
+    const hasError = props.error === true || errorMessage !== undefined;
+    const errorId = errorMessage === undefined
+        ? undefined
+        : props.errorId ?? (props.id ? `${props.id}-error` : `input-error-${generatedId}`);
+
     let style = unbox(props);
     if (props.style) style = {...style, ...props.style};
     if (props.overrideDisabledColor) style["--inputDisabledColor"] = `var(--${props.overrideDisabledColor})`;
-    const evHandlers = extractEventHandlers(props);
 
-    const inputProps = {...evHandlers};
-    inputProps["id"] = props.id;
-    inputProps["type"] = props.type;
-    inputProps["accept"] = props.accept;
-    inputProps["disabled"] = props.disabled;
-    inputProps["autoComplete"] = props.autoComplete;
-    inputProps["autoFocus"] = props.autoFocus;
-    inputProps["required"] = props.required;
-    inputProps["readOnly"] = props.readOnly;
-    inputProps["pattern"] = props.pattern;
-    inputProps["name"] = props.name;
-    inputProps["placeholder"] = props.placeholder;
-    inputProps["defaultValue"] = props.defaultValue;
-    inputProps["value"] = props.value;
-    inputProps["step"] = props.step;
-    inputProps["min"] = props.min;
-    inputProps["max"] = props.max;
-    inputProps["maxLength"] = props.maxLength;
-    inputProps["title"] = props.title;
-    inputProps["role"] = props.role;
-    inputProps["aria-autocomplete"] = props["aria-autocomplete"];
-    inputProps["aria-expanded"] = props["aria-expanded"];
-    inputProps["aria-label"] = props["aria-label"];
-
-    inputProps["data-error"] = props.error === true;
+    const inputProps = extractDomProps(props);
+    inputProps["data-error"] = hasError;
     inputProps["data-left-label"] = props.leftLabel === true;
     inputProps["data-right-label"] = props.rightLabel === true;
     inputProps["data-no-border"] = props.noBorder === true;
     inputProps["data-hidden"] = props.hidden === true;
 
-    inputProps["ref"] = props.inputRef;
+    inputProps["aria-invalid"] = props["aria-invalid"] ?? (hasError ? true : undefined);
+    const describedBy = joinIds(props["aria-describedby"], errorMessage === undefined ? undefined : errorId);
+    if (describedBy !== undefined) inputProps["aria-describedby"] = describedBy;
+    if (errorMessage !== undefined) inputProps["aria-errormessage"] = errorId;
 
+    inputProps["ref"] = props.inputRef;
     inputProps["className"] = classConcat(InputClass, props.className);
     inputProps["style"] = style;
 
-    inputProps["rows"] = props.rows;
-
+    let control: React.ReactElement;
     if (props.as !== "textarea") {
-        return <input {...inputProps} {...unboxDataTags(props as Record<string, string>)} />;
+        control = <input {...inputProps} {...unboxDataTags(props as Record<string, string>)} />;
     } else {
         style.height = "unset";
         style.resize = props.resize;
-        return <textarea {...inputProps} {...unboxDataTags(props as Record<string, string>)} />;
+        control = <textarea {...inputProps} {...unboxDataTags(props as Record<string, string>)} />;
     }
+
+    if (errorMessage === undefined || props.hideInlineError) return control;
+    return <>
+        {control}
+        <FieldError id={errorId}>{errorMessage}</FieldError>
+    </>;
 }
 
 Input.displayName = "Input";

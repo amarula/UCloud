@@ -5,6 +5,7 @@ import * as React from "react";
 import {getCssPropertyValue} from "@/Utilities/StylingUtilities";
 import Icon, {IconName} from "@/ui-components/Icon";
 import {ThemeColor} from "@/ui-components/theme";
+import {isM3Enabled} from "@/ui-components/m3";
 import {isLightThemeStored} from "@/UtilityFunctions";
 
 // NOTE(Dan): Now why are we doing all of this when we could just be using SVGs? Because they are slow. Not when we
@@ -74,7 +75,7 @@ export class SvgCache {
         const c1 = getCssPropertyValue(color);
         const currentTheme = isLightThemeStored() ? "light" : "dark";
         return await this.renderSvg(
-            `${name}-${color}-${color2}-${width}-${height}-${currentTheme}`,
+            `${name}-${color}-${color2}-${width}-${height}-${currentTheme}-m3:${isM3Enabled()}`,
             () => <Icon name={name} color={c1 as ThemeColor} color2={color2} width={width} height={height} />,
             width,
             height,

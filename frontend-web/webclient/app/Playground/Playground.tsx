@@ -1,7 +1,7 @@
 import {MainContainer} from "@/ui-components/MainContainer";
 import * as React from "react";
 import {useEffect, useRef} from "react";
-import {EveryIcon, IconName} from "@/ui-components/Icon";
+import {EveryIcon, EveryM3Icon, IconName} from "@/ui-components/Icon";
 import {Box, Button, Flex, RangeInput, Relative} from "@/ui-components";
 import {ThemeColor} from "@/ui-components/theme";
 import {api as ProjectApi, useProjectId} from "@/Project/Api";
@@ -220,6 +220,7 @@ const Playground: React.FunctionComponent = () => {
             {/*<PaletteColors />*/}
             {/*<Colors />*/}
             <EveryIcon />
+            <EveryM3Icon />
             <PaletteColors />
             <Colors />
 

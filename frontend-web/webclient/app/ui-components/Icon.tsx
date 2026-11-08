@@ -1,6 +1,9 @@
 import * as React from "react";
 import {SpaceProps} from "styled-system";
 import * as icons from "./icons";
+import * as m3Icons from "./icons-m3";
+import {resolveM3Icon} from "./icons-m3/mapping";
+import {useM3Enabled} from "./m3";
 import {HexColor, ThemeColor} from "./theme";
 import {Cursor} from "./Types";
 import {classConcat, injectStyle, unbox} from "@/Unstyled";
@@ -8,8 +11,21 @@ import {CSSProperties} from "react";
 import {getCssPropertyValue} from "@/Utilities/StylingUtilities";
 import Grid from "./Grid";
 
-const IconBase = ({name, size, squared, color2, spin, hoverColor, noDefaultFill, ...props}: IconBaseProps): React.ReactNode => {
-    let Component = icons[name];
+const IconBase = ({name, size, squared, color2, spin, hoverColor, noDefaultFill, ignoreColor2, ...props}: IconBaseProps): React.ReactNode => {
+    const m3Enabled = useM3Enabled();
+
+    // Passing the same color twice is common for icons that never used the second tone. Treat it as flat so those
+    // icons can still switch to the Material Symbols variant.
+    const color2IsRedundant = color2 !== undefined && props.color === color2;
+    const m3Allowed = m3Enabled
+        && !noDefaultFill
+        && name !== "fork"
+        && !name.startsWith("ft")
+        && props.style?.fill !== "none"
+        && (color2 === undefined || ignoreColor2 === true || color2IsRedundant);
+
+    const M3Component = m3Allowed ? resolveM3Icon(name) : undefined;
+    let Component: React.ComponentType<any> | undefined = M3Component ?? icons[name];
     if (!Component) {
         if (name === "bug") {
             Component = Bug;
@@ -21,9 +37,10 @@ const IconBase = ({name, size, squared, color2, spin, hoverColor, noDefaultFill,
     return (
         <Component
             data-component={`icon-${name}`}
+            data-icon-variant={M3Component ? "m3" : undefined}
             width={size}
             height={squared ? size : undefined}
-            color2={color2 ? getCssPropertyValue(color2) : undefined}
+            color2={M3Component ? undefined : color2 ? getCssPropertyValue(color2) : undefined}
             {...props}
         />
     );
@@ -44,6 +61,7 @@ export interface IconBaseProps extends SpaceProps, React.SVGAttributes<HTMLDivEl
     className?: string;
     style?: CSSProperties;
     noDefaultFill?: boolean;
+    ignoreColor2?: boolean;
 }
 
 export const IconClass = injectStyle("icon", k => `
@@ -86,12 +104,31 @@ Icon.displayName = "Icon";
 
 // Use to see every available icon in debugging.
 export const EveryIcon = (): React.ReactNode => {
+    const m3Enabled = useM3Enabled();
     const iconNames: IconName[] = Object.keys(icons) as unknown as IconName[];
     return (
         <Grid gap={"16px"} gridTemplateColumns={"repeat(auto-fit, minmax(220px, 1fr)"}>
             {iconNames.map((it, i) =>
-                (<span style={{fontSize: "12px"}} title={it} key={i}><Icon name={it} key={i} color="iconColor" color2="iconColor2" size={32} /> {it}</span>)
+                (<span style={{fontSize: "12px"}} title={it} key={i}><Icon name={it} key={i} color="iconColor" color2={m3Enabled ? undefined : "iconColor2"} size={32} /> {it}</span>)
             )}
+        </Grid>
+    );
+}
+
+// Use to see every available Material Symbols icon in debugging.
+export const EveryM3Icon = (): React.ReactNode => {
+    const m3Enabled = useM3Enabled();
+    if (!m3Enabled) return null;
+    return (
+        <Grid gap={"16px"} gridTemplateColumns={"repeat(auto-fit, minmax(220px, 1fr)"}>
+            {Object.entries(m3Icons).map(([key, Component]) => {
+                const IconComponent = Component as React.ComponentType<any>;
+                return (
+                    <span style={{fontSize: "12px"}} title={key} key={key}>
+                        <IconComponent width={32} height={32} /> {key}
+                    </span>
+                );
+            })}
         </Grid>
     );
 }

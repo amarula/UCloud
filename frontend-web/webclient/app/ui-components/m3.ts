@@ -1,3 +1,5 @@
+import {useSyncExternalStore} from "react";
+
 export const M3_STORAGE_KEY = "m3-enabled";
 const M3_QUERY_KEY = "m3";
 
@@ -6,15 +8,32 @@ function parseFlag(raw: string | null): boolean | null {
     return raw === "1" || raw === "true" || raw === "on";
 }
 
+const m3Listeners = new Set<() => void>();
+
+export function subscribeM3(listener: () => void): () => void {
+    m3Listeners.add(listener);
+    return () => {
+        m3Listeners.delete(listener);
+    };
+}
+
 export function isM3Enabled(): boolean {
     return document.documentElement.classList.contains("m3");
 }
 
+export function useM3Enabled(): boolean {
+    return useSyncExternalStore(subscribeM3, isM3Enabled, isM3Enabled);
+}
+
 export function setM3Enabled(enabled: boolean, persist: boolean = true): void {
+    const changed = isM3Enabled() !== enabled;
     document.documentElement.classList.toggle("m3", enabled);
     document.documentElement.dataset.m3 = String(enabled);
     if (persist) {
         localStorage.setItem(M3_STORAGE_KEY, String(enabled));
+    }
+    if (changed) {
+        for (const listener of m3Listeners) listener();
     }
 }
 

@@ -22,6 +22,8 @@ type UiEventHandlerSimple func(ev UiEvent)
 var interactiveComponents = map[string]bool{
 	"input_text":               true,
 	"input_number":             true,
+	"input_ip":                 true,
+	"input_port":               true,
 	"input_slider":             true,
 	"inference_chat_composer":  true,
 	"inference_image_composer": true,
@@ -422,6 +424,49 @@ func InputNumber(id string, label string, bindPath string, min int64, max int64)
 	return UiNode{
 		Id:         id,
 		Component:  "input_number",
+		BindPath:   bindPath,
+		Optimistic: true,
+		Props: map[string]Value{
+			"label": VString(label),
+			"min":   VS64(min),
+			"max":   VS64(max),
+		},
+	}
+}
+
+// InputIp creates an IPv4 input. Use InputIpEx to select a different address family.
+func InputIp(id string, label string, placeholder string, bindPath string) UiNode {
+	return InputIpEx(id, label, placeholder, bindPath, "ipv4")
+}
+
+// InputIpEx creates an IP input for the given family ("ipv4" or "ipv6"). The value is bound as a
+// string. IPv6 currently renders as a plain text field; its parser/canonical formatter is a
+// frontend follow-up, while providers should validate the bound model value.
+func InputIpEx(id string, label string, placeholder string, bindPath string, family string) UiNode {
+	requireExplicitId(id, "input_ip")
+	if family != "ipv6" {
+		family = "ipv4"
+	}
+
+	return UiNode{
+		Id:         id,
+		Component:  "input_ip",
+		BindPath:   bindPath,
+		Optimistic: true,
+		Props: map[string]Value{
+			"label":       VString(label),
+			"placeholder": VString(placeholder),
+			"family":      VString(family),
+		},
+	}
+}
+
+func InputPort(id string, label string, bindPath string, min int64, max int64) UiNode {
+	requireExplicitId(id, "input_port")
+
+	return UiNode{
+		Id:         id,
+		Component:  "input_port",
 		BindPath:   bindPath,
 		Optimistic: true,
 		Props: map[string]Value{

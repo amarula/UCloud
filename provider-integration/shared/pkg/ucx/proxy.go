@@ -534,6 +534,8 @@ func collectInputBindPaths(root UiNode) []string {
 	rehydratable := map[string]bool{
 		"input_text":                true,
 		"input_number":              true,
+		"input_ip":                  true,
+		"input_port":                true,
 		"input_slider":              true,
 		"inference_chat_composer":   true,
 		"inference_image_composer":  true,

@@ -29,6 +29,8 @@ import {bulkRequestOf, copyToClipboard, createKeyboardShortcut, doNothing} from 
 import {CopyButton} from "@/ui-components/CopyButton";
 import {Toggle} from "@/ui-components/Toggle";
 import {TooltipV2} from "@/ui-components/Tooltip";
+import {IpAddressInput} from "@/ui-components/IpAddressInput";
+import {PortInput} from "@/ui-components/PortInput";
 import * as UCloud from "@/UCloud";
 import {FieldGroup, FieldRow} from "@/Applications/Jobs/Widgets";
 import {FIELD_NAVIGATION_SELECTOR, KeyboardNavigation, SubmitShortcut, useSubmitShortcut} from "@/Applications/KeyboardNavigation";
@@ -1240,6 +1242,8 @@ const baseComponents: UcxComponentRegistry = {
         />;
         return withFieldLabel(label, input);
     },
+    input_ip: ctx => <UcxIpInput {...ctx} />,
+    input_port: ctx => <UcxPortInput {...ctx} />,
     input_slider: ({node, model, scope, fn}) => {
         const label = stringProp(node, "label", "");
         const value = modelNumber(model, node.bindPath, scope);
@@ -2068,7 +2072,7 @@ function tabRouteKey(node: UiNode, idx: number): string {
 
 function collectInputBindPaths(root: UiNode): Set<string> {
     const result = new Set<string>();
-    const rehydratable = new Set(["input_text", "input_number", "input_slider", "checkbox", "textarea", "code_editor", "select", "enum_selector", "service_provider_selector", "machine_type_selector", "toggle", "radio_group", "list", "inference_chat_composer", "inference_image_composer", "inference_toggle"]);
+    const rehydratable = new Set(["input_text", "input_number", "input_ip", "input_port", "input_slider", "checkbox", "textarea", "code_editor", "select", "enum_selector", "service_provider_selector", "machine_type_selector", "toggle", "radio_group", "list", "inference_chat_composer", "inference_image_composer", "inference_toggle"]);
 
     const walk = (node: UiNode) => {
         if (node.bindPath && rehydratable.has(node.component) && !node.bindPath.startsWith("./")) {
@@ -3163,6 +3167,43 @@ function setNestedObjectValue(root: Record<string, Value>, pathParts: string[], 
 
     current[pathParts[pathParts.length - 1]] = value;
 }
+
+const UcxIpInput = ({node, model, scope, fn}: UcxRenderContext) => {
+    const label = stringProp(node, "label", "");
+    const placeholder = stringProp(node, "placeholder", "");
+    const family = stringProp(node, "family", "ipv4") === "ipv6" ? "ipv6" : "ipv4";
+    const value = modelString(model, node.bindPath, scope);
+
+    const input = <IpAddressInput
+        family={family}
+        value={value}
+        placeholder={placeholder}
+        mt={8}
+        onChange={next => fn.sendBoundInput(node, {kind: ValueKind.String, string: next}, model, scope)}
+    />;
+    return <>{label === "" ? input : <FieldLabel>{label}{input}</FieldLabel>}</>;
+};
+
+const UcxPortInput = ({node, model, scope, fn}: UcxRenderContext) => {
+    const label = stringProp(node, "label", "");
+    const min = numberProp(node, "min", 1);
+    const max = numberProp(node, "max", 65535);
+    const value = modelNumber(model, node.bindPath, scope);
+
+    const input = <PortInput
+        value={value > 0 ? value : null}
+        min={min}
+        max={max}
+        mt={8}
+        onChange={port => fn.sendBoundInput(
+            node,
+            port == null ? {kind: ValueKind.Null} : {kind: ValueKind.S64, s64: port},
+            model,
+            scope,
+        )}
+    />;
+    return <>{label === "" ? input : <FieldLabel>{label}{input}</FieldLabel>}</>;
+};
 
 const UcxSelectField = ({node, model, scope, fn}: {
     node: UiNode;

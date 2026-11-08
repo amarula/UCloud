@@ -43,9 +43,11 @@ On the first start, the launcher imports the application catalog and creates an 
 - **Username:** `user`
 - **Password:** `mypassword`
 
-If the credentials are rejected, the first-run installation probably did not complete. Select **Restart environment**
-from the launcher's **Management** tab (`F2`) and wait for the `Creating admin user` and `Importing applications` steps
-to succeed.
+If the credentials are rejected, the first-run installation probably did not complete. If the launcher printed
+`Gave up waiting for UCloud/Core`, it could not reach `https://ucloud.localhost.direct` because of the DNS filtering
+described above, and it exited before creating the administrator account and importing the catalog. Once the hostname
+resolves correctly, run `./launcher` again or select **Restart environment** from the **Management** tab (`F2`). The
+installation steps are retried until they succeed and are safe to run again.
 
 Applications started through the K8s and Slurm providers open under their own subdomains of `localhost.direct` (for
 example `slurm-<job>.localhost.direct`). These names are dynamic and require a DNS resolver which supports wildcards.

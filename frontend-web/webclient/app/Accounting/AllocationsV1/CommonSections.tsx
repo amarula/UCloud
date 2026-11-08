@@ -244,7 +244,7 @@ export const yourAllocationsStyle = injectStyle("your-allocations", k => `
     
     ${k} .your-allocations-container {
         border: 1px solid var(--borderColor);
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         padding: 10px 20px;
     }
 `);
@@ -255,7 +255,7 @@ const keyMetricsStyle = injectStyle("key-metrics", k => `
         height: 350px;
         border: 1px solid var(--borderColor);
         padding: 20px;
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         overflow: auto;
     }
     
@@ -305,7 +305,7 @@ const keyMetricsStyle = injectStyle("key-metrics", k => `
     ${k} .key-metrics-card {
         width: 25%;
         background: var(--primaryMain);
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         padding: 20px 20px 20px 16px;
         color: white;
         font-size: 20px;
@@ -319,7 +319,7 @@ const keyMetricsStyle = injectStyle("key-metrics", k => `
     ${k} .key-metrics-list {
         width: 100%;
         border: 1px solid var(--borderColor);
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         padding-left: 16px;
         padding-right: 16px;
     }
@@ -427,7 +427,7 @@ const subProjectsStyle = injectStyle("sub-projects", k => `
     ${k} .sub-projects-container {
         border: 1px solid var(--borderColor);
         padding: 10px 0px;
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
     }
     
     ${k} .filters-button {

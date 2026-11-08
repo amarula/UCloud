@@ -126,7 +126,7 @@ const DefaultHidden = injectStyleSimple("default-hidden", `
 const NotificationOperation = injectStyleSimple("notification-operation", `
     background-color: var(--backgroundDefault);
     border: var(--defaultCardBorder);
-    border-radius: 25px;
+    border-radius: var(--m3-shape-full, 25px);
     margin-top: -1px;
     margin-left: 4px;
     cursor: pointer;

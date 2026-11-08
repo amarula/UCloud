@@ -327,7 +327,7 @@ const HeroStyle = injectStyle("hero", k => `
         background: var(--secondaryMain);
         width: 24px;
         height: 12px;
-        border-radius: 4px;
+        border-radius: var(--m3-shape-extra-small, 4px);
         cursor: pointer;
     }
 
@@ -549,7 +549,7 @@ const AppCard2Style = injectStyle("app-card-2", k => `
         cursor: pointer;
         align-items: center;
         background: var(--backgroundCard);
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         box-shadow: var(--defaultShadow);
         min-height: 70px;
     }
@@ -626,7 +626,7 @@ export const AppCard2: React.FunctionComponent<{
 
 const CategoryCardStyle = injectStyle("category-card", k => `
     ${k} {
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         height: 90px;
         font-size: 17px;
         display: flex;
@@ -676,7 +676,7 @@ const CategoryCard: React.FunctionComponent<{
 
 const CreateCategoryCardStyle = injectStyle("create-category-card", k => `
     ${k} {
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         height: 90px;
         font-size: 17px;
         display: flex;
@@ -758,7 +758,7 @@ const TopPickCardStyle = injectStyle("top-pick", k => `
     ${k} {
         height: 115px;
         box-shadow: var(--defaultShadow);
-        border-radius: 8px;
+        border-radius: var(--m3-shape-small, 8px);
         overflow: hidden;
         display: flex;
         justify-content: center;

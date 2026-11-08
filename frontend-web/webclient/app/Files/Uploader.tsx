@@ -1016,13 +1016,13 @@ const UploadMoreClass = injectStyle("upload-more", k => `
         border-width: 2px;
         border-color: var(--textPrimary);
         border-style: dashed;
-        border-radius: 10px;
+        border-radius: var(--m3-shape-medium, 10px);
     }
 `);
 
 export const TaskRowClass = injectStyle("uploader-row", k => `
     ${k} {
-        border-radius: 10px;
+        border-radius: var(--m3-shape-medium, 10px);
         height: 62px;
         width: 100%;
         padding-top: 4px;
@@ -1048,7 +1048,7 @@ export const TaskRowClass = injectStyle("uploader-row", k => `
     ${k} > div.error-box {
         margin-top: 4px;
         width: 100%;
-        border-radius: 10px;
+        border-radius: var(--m3-shape-medium, 10px);
     }
 
     ${k}:hover {
@@ -1186,7 +1186,7 @@ const ErrorSpan = injectStyleSimple("error-span", `
     background-color: var(--errorMain);
     padding-left: 6px;
     padding-right: 6px;
-    border-radius: 12px;
+    border-radius: var(--m3-shape-medium, 12px);
     margin-right: 4px;
     margin-left: 4px;
 `);

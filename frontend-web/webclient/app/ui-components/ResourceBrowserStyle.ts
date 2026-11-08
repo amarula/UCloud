@@ -85,7 +85,7 @@ export function injectResourceBrowserStyle(rowSize: number) {
             color: var(--textPrimary);
             width: 400px;
             overflow: hidden;
-            border-radius: 6px;
+            border-radius: var(--m3-shape-small, 6px);
         }
 
         ${BrowserClass.dot} .file-drag-indicator.animate {
@@ -292,7 +292,7 @@ export function injectResourceBrowserStyle(rowSize: number) {
             flex-grow: 1;
             border: 1px solid var(--borderColor);
             margin-left: -6px;
-            border-radius: 5px;
+            border-radius: var(--m3-shape-extra-small, 5px);
             width: 100%;
             cursor: text;
             height: 35px;
@@ -407,7 +407,7 @@ export function injectResourceBrowserStyle(rowSize: number) {
             color: var(--textPrimary);
             display: none;
             background-color: var(--backgroundDisabled);
-            border-radius: 6px 6px 0 0;
+            border-radius: var(--m3-shape-small, 6px) var(--m3-shape-small, 6px) 0 0;
             padding-top: 8px;
             padding-bottom: 8px;
             font-size: 110%;
@@ -606,7 +606,7 @@ export function injectResourceBrowserStyle(rowSize: number) {
             display: none;
             position: absolute;
             background-color: var(--backgroundDefault);
-            border-radius: 5px;
+            border-radius: var(--m3-shape-extra-small, 5px);
             border: 1px solid var(--borderColor);
             outline: 0;
             color: var(--textPrimary);
@@ -669,7 +669,7 @@ export const ShortcutClass = injectStyle("shortcut", k => `
     ${k} {
         color: var(--textPrimary);
         background-color: var(--shortcutBackground);
-        border-radius: 5px;
+        border-radius: var(--m3-shape-extra-small, 5px);
         border: .5px solid var(--shortcutBorderColor);
         border-bottom: 2px solid var(--shortcutBorderColor);
         mix-blend-mode: invert;

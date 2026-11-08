@@ -24,7 +24,7 @@ const wrapper = injectStyle("command-palette", k => `
         left: 50%;
         transform: translateX(-50%);
 
-        border-radius: 16px;
+        border-radius: var(--m3-shape-large, 16px);
         color: var(--textPrimary);
         z-index: 99999999;
 

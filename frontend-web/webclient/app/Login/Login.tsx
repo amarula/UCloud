@@ -447,7 +447,7 @@ const TwoFactor: React.FunctionComponent<TwoFactorProps> = ({enabled2fa, inputRe
 ) : null;
 
 const BorderRadiusButton = injectStyleSimple("border-radius", `
-    border-radius: 16px;
+    border-radius: var(--m3-shape-large, 16px);
 `)
 
 interface LoginProps {
@@ -490,7 +490,7 @@ function DropdownLike({isGeneric, children}): React.ReactNode {
 
 const DropdownLikeClass = injectStyle("dropdown-like", cl => `
    ${cl} {
-      border-radius: 16px;
+      border-radius: var(--m3-shape-large, 16px);
       background-color: #c8dd51;
       color: black;
       width: 315px;

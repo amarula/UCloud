@@ -1,7 +1,7 @@
 import type {FormRule, ValidationMessage, Validator} from "./Types";
 import {DecimalSeparator, getDecimalSeparator, parseNumber} from "../Utilities/NumberFormatting";
 import {dateInputToTimestamp} from "../Utilities/DateUtilities";
-import {parseIpv4} from "../Utilities/IpAddress";
+import {parseIpv4, parseIpv6} from "../Utilities/IpAddress";
 
 /**
  * Dependency-free validation rules.
@@ -238,6 +238,15 @@ export function ipv4(opts: MessageOptions = {}): Validator<string> {
     return value => {
         if (isEmpty(value)) return null;
         return parseIpv4(value) === null ? message : null;
+    };
+}
+
+/** Requires a complete IPv6 address, including `::` compression and IPv4-mapped tails. */
+export function ipv6(opts: MessageOptions = {}): Validator<string> {
+    const message = opts.message ?? "Enter a valid IPv6 address (for example 2001:db8::1)";
+    return value => {
+        if (isEmpty(value)) return null;
+        return parseIpv6(value) === null ? message : null;
     };
 }
 

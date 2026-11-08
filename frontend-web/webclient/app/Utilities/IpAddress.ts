@@ -10,15 +10,16 @@ export type IpAddressFamily = "ipv4" | "ipv6";
 export type Ipv4Address = readonly [number, number, number, number];
 
 /**
- * IPv6 is represented by its textual form for now. The parser and canonical formatter will be
- * added with the IPv6 input; keeping the textual form in the union means consumers of
- * `IpAddress` do not have to change when the parsed representation is introduced.
+ * IPv6 is represented as eight 16-bit hextets. The textual form (including `::` compression and
+ * embedded IPv4 tails) is handled by `parseIpv6`/`formatIpv6`.
  */
-export type Ipv6Address = string;
+export type Ipv6Address = readonly [
+    number, number, number, number, number, number, number, number,
+];
 
 export type IpAddress =
     | {readonly family: "ipv4"; readonly octets: Ipv4Address}
-    | {readonly family: "ipv6"; readonly text: Ipv6Address};
+    | {readonly family: "ipv6"; readonly hextets: Ipv6Address};
 
 export interface Ipv4MaskResult {
     text: string;
@@ -59,18 +60,129 @@ export function formatIpv4(address: Ipv4Address): string {
     return address.join(".");
 }
 
+const IPV6_HEXTET_PATTERN = /^[0-9a-f]{1,4}$/;
+
 /**
- * Parses an address of the requested family.
+ * Parses an IPv6 address (RFC 4291) into eight hextets.
  *
- * IPv4 is implemented. IPv6 parsing/canonicalization is the next step; until it is added this
- * returns `null` for the IPv6 family while the input still accepts and binds the raw text.
+ * Supports `::` compression, upper/lower case and an embedded IPv4 tail
+ * (`::ffff:192.0.2.1`). Zone IDs (`%eth0`) are rejected because they are not part of the 128-bit
+ * address. Leading zeros in hextets are accepted.
+ */
+export function parseIpv6(text: string): Ipv6Address | null {
+    const normalized = text.trim().toLowerCase();
+    if (normalized === "" || normalized.includes("%")) return null;
+
+    const doubleColonCount = normalized.split("::").length - 1;
+    if (doubleColonCount > 1) return null;
+
+    let head: string[];
+    let tail: string[];
+    if (doubleColonCount === 1) {
+        const index = normalized.indexOf("::");
+        const headText = normalized.substring(0, index);
+        const tailText = normalized.substring(index + 2);
+        head = headText === "" ? [] : headText.split(":");
+        tail = tailText === "" ? [] : tailText.split(":");
+        if (head.some(part => part === "") || tail.some(part => part === "")) return null;
+    } else {
+        head = normalized.split(":");
+        tail = [];
+        if (head.some(part => part === "")) return null;
+    }
+
+    const headGroups = parseIpv6Groups(head, doubleColonCount === 0);
+    const tailGroups = parseIpv6Groups(tail, true);
+    if (headGroups === null || tailGroups === null) return null;
+
+    let groups: number[];
+    if (doubleColonCount === 1) {
+        const missing = 8 - headGroups.length - tailGroups.length;
+        if (missing < 1) return null;
+        groups = [...headGroups, ...new Array<number>(missing).fill(0), ...tailGroups];
+    } else {
+        groups = [...headGroups, ...tailGroups];
+    }
+
+    if (groups.length !== 8) return null;
+    return groups as unknown as Ipv6Address;
+}
+
+function parseIpv6Groups(groups: string[], allowIpv4Tail: boolean): number[] | null {
+    const result: number[] = [];
+
+    for (let i = 0; i < groups.length; i++) {
+        const group = groups[i];
+        if (group.includes(".")) {
+            if (!allowIpv4Tail || i !== groups.length - 1) return null;
+            const ipv4 = parseIpv4(group);
+            if (ipv4 === null) return null;
+            result.push((ipv4[0] << 8) | ipv4[1], (ipv4[2] << 8) | ipv4[3]);
+        } else {
+            if (!IPV6_HEXTET_PATTERN.test(group)) return null;
+            result.push(parseInt(group, 16));
+        }
+    }
+
+    return result;
+}
+
+/**
+ * Formats eight hextets in the canonical RFC 5952 textual form: lower case, no leading zeros,
+ * the longest run of two or more zero groups compressed to `::` (the first run on a tie), and
+ * IPv4-mapped addresses written with an embedded dotted-quad tail.
+ */
+export function formatIpv6(address: Ipv6Address): string {
+    const groups = address.map(hextet => hextet & 0xffff);
+
+    if (groups[0] === 0 && groups[1] === 0 && groups[2] === 0 && groups[3] === 0 &&
+        groups[4] === 0 && groups[5] === 0xffff) {
+        const ipv4 = [
+            groups[6] >> 8,
+            groups[6] & 0xff,
+            groups[7] >> 8,
+            groups[7] & 0xff,
+        ];
+        return `::ffff:${ipv4.join(".")}`;
+    }
+
+    let bestStart = -1;
+    let bestLength = 0;
+    for (let i = 0; i < 8;) {
+        if (groups[i] !== 0) {
+            i++;
+            continue;
+        }
+        let end = i;
+        while (end < 8 && groups[end] === 0) end++;
+        const length = end - i;
+        if (length > bestLength) {
+            bestStart = i;
+            bestLength = length;
+        }
+        i = end;
+    }
+
+    const hex = groups.map(hextet => hextet.toString(16));
+    if (bestLength >= 2) {
+        const left = hex.slice(0, bestStart).join(":");
+        const right = hex.slice(bestStart + bestLength).join(":");
+        return `${left}::${right}`;
+    }
+    return hex.join(":");
+}
+
+/**
+ * Parses an address of the requested family. Returns the parsed representation of that family.
  */
 export function parseIpAddress(family: IpAddressFamily, text: string): IpAddress | null {
     if (family === "ipv4") {
         const octets = parseIpv4(text);
         return octets === null ? null : {family: "ipv4", octets};
     }
-    return null;
+
+    const hextets = parseIpv6(text);
+    return hextets === null ? null : {family: "ipv6", hextets};
 }
 
 /**

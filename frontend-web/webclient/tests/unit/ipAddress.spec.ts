@@ -35,8 +35,11 @@ test.describe("parseIpv4 / formatIpv4", () => {
             octets: [192, 168, 1, 1],
         });
         expect(parseIpAddress("ipv4", "192.168.1")).toBeNull();
-        // IPv6 parsing is the follow-up; the text binding already works.
-        expect(parseIpAddress("ipv6", "::1")).toBeNull();
+        expect(parseIpAddress("ipv6", "::1")).toEqual({
+            family: "ipv6",
+            hextets: [0, 0, 0, 0, 0, 0, 0, 1],
+        });
+        expect(parseIpAddress("ipv6", ":::")).toBeNull();
     });
 });
 

@@ -12,12 +12,13 @@ import Select from "@/ui-components/Select";
 import Checkbox from "@/ui-components/Checkbox";
 import {IpAddressInput} from "@/ui-components/IpAddressInput";
 import {PortInput} from "@/ui-components/PortInput";
-import {email, ipv4, minLength, numberRange, port as portValidator, required} from "@/Validation/Validators";
+import {email, ipv4, ipv6, minLength, numberRange, port as portValidator, required} from "@/Validation/Validators";
 import {useForm} from "@/Validation/useForm";
 
 interface Values {
     email: string;
     ip: string;
+    ip6: string;
     port: number | null;
     name: string;
     count: string;
@@ -39,6 +40,7 @@ function ValidationHarness(): React.ReactElement {
         initialValues: {
             email: "",
             ip: "",
+            ip6: "",
             port: null,
             name: "",
             count: "",
@@ -50,6 +52,7 @@ function ValidationHarness(): React.ReactElement {
         rules: {
             email: [required(), email()],
             ip: [required(), ipv4()],
+            ip6: [ipv6()],
             port: [required(), portValidator()],
             name: [required(), minLength(3)],
             count: [required(), numberRange({min: 1, max: 10, step: 2, integer: true, separator: "."})],
@@ -115,6 +118,15 @@ function ValidationHarness(): React.ReactElement {
                 />
             </FormField>
 
+            <FormField id="ip6-field" label="IPv6 address" error={form.errors.ip6}>
+                <IpAddressInput
+                    family="ipv6"
+                    value={form.values.ip6}
+                    onChange={ip6 => form.setValue("ip6", ip6)}
+                    onBlur={() => form.blur("ip6")}
+                />
+            </FormField>
+
             <FormField id="name-field" label="Name" required error={form.errors.name}>
                 <Input inputRef={nameRef} {...nameProps} />
             </FormField>
@@ -161,7 +173,7 @@ function ValidationHarness(): React.ReactElement {
         </form>
 
         <p>Submitted: <output data-testid="submitted-count">{submitted}</output></p>
-        <p>Typed: <output data-testid="typed-values">{JSON.stringify({ip: form.values.ip, port: form.values.port})}</output></p>
+        <p>Typed: <output data-testid="typed-values">{JSON.stringify({ip: form.values.ip, ip6: form.values.ip6, port: form.values.port})}</output></p>
         {form.formError === null ? null : <p role="alert" data-testid="form-error">{form.formError}</p>}
 
         <div style={{marginTop: 16}}>

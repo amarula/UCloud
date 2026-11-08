@@ -31,6 +31,7 @@ import {Toggle} from "@/ui-components/Toggle";
 import {TooltipV2} from "@/ui-components/Tooltip";
 import {IpAddressInput} from "@/ui-components/IpAddressInput";
 import {PortInput} from "@/ui-components/PortInput";
+import {IpAddressFamily, parseIpAddress} from "@/Utilities/IpAddress";
 import * as UCloud from "@/UCloud";
 import {FieldGroup, FieldRow} from "@/Applications/Jobs/Widgets";
 import {FIELD_NAVIGATION_SELECTOR, KeyboardNavigation, SubmitShortcut, useSubmitShortcut} from "@/Applications/KeyboardNavigation";
@@ -3171,15 +3172,30 @@ function setNestedObjectValue(root: Record<string, Value>, pathParts: string[], 
 const UcxIpInput = ({node, model, scope, fn}: UcxRenderContext) => {
     const label = stringProp(node, "label", "");
     const placeholder = stringProp(node, "placeholder", "");
-    const family = stringProp(node, "family", "ipv4") === "ipv6" ? "ipv6" : "ipv4";
+    const family: IpAddressFamily = stringProp(node, "family", "ipv4") === "ipv6" ? "ipv6" : "ipv4";
     const value = modelString(model, node.bindPath, scope);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     const input = <IpAddressInput
         family={family}
         value={value}
         placeholder={placeholder}
+        inputRef={inputRef}
         mt={8}
-        onChange={next => fn.sendBoundInput(node, {kind: ValueKind.String, string: next}, model, scope)}
+        onChange={next => {
+            inputRef.current?.setCustomValidity("");
+            fn.sendBoundInput(node, {kind: ValueKind.String, string: next}, model, scope);
+        }}
+        onBlur={event => {
+            let text = event.currentTarget.value.trim();
+            if (family === "ipv4" && text.endsWith(".")) text = text.slice(0, -1);
+            const invalid = text !== "" && parseIpAddress(family, text) === null;
+            event.currentTarget.setCustomValidity(
+                invalid
+                    ? `Enter a valid ${family === "ipv4" ? "IPv4" : "IPv6"} address.`
+                    : "",
+            );
+        }}
     />;
     return <>{label === "" ? input : <FieldLabel>{label}{input}</FieldLabel>}</>;
 };

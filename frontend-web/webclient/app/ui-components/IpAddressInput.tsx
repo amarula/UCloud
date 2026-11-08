@@ -1,6 +1,6 @@
 import * as React from "react";
 import Input, {InputProps} from "./Input";
-import {IpAddress, IpAddressFamily, maskIpv4Input, parseIpAddress} from "@/Utilities/IpAddress";
+import {IpAddress, IpAddressFamily, formatIpv6, maskIpv4Input, parseIpAddress, parseIpv6} from "@/Utilities/IpAddress";
 
 export interface IpAddressInputProps extends Omit<InputProps, "type" | "value" | "defaultValue" | "onChange"> {
     /** Address family. Defaults to IPv4. IPv6 is accepted as text while its parser is pending. */
@@ -17,15 +17,13 @@ export interface IpAddressInputProps extends Omit<InputProps, "type" | "value" |
 /**
  * A text input for IP addresses.
  *
- * IPv4 is fully implemented: the component keeps the bound value as the displayed string (so
- * partial input is preserved), exposes the parsed address through `onValueChange`, and inserts
- * dots automatically when a new digit starts a new octet after a three-digit octet. Invalid
- * octets are not rewritten; form rules such as `ipv4()` report them.
+ * IPv4 inserts dots automatically when a new digit starts a new octet after a three-digit octet.
+ * IPv6 accepts the usual textual forms (including `::` compression and IPv4-mapped tails) and
+ * canonicalizes the text on blur. Neither family completes or silently rewrites invalid input;
+ * form rules such as `ipv4()`/`ipv6()` report it.
  *
- * IPv6 uses the same component and binding contract but is currently a plain text field (no
- * colon masking); its parser/canonical formatter and `ipv6()` rule are the follow-up. Keeping the
- * `family` prop and the `IpAddress` union in place now means callers and the UCX builder will not
- * change when that lands.
+ * The bound value is the displayed string so partial input is preserved. The parsed address is
+ * exposed through `onValueChange` as the `IpAddress` union.
  *
  * Supports both controlled (`value`) and uncontrolled (`defaultValue`) usage and forwards the usual
  * Input props, including `error`/`errorId`/`inputRef`.
@@ -101,17 +99,33 @@ export const IpAddressInput: React.FunctionComponent<IpAddressInputProps> = prop
         onChange={event => applyMask(event.currentTarget)}
         onBlur={event => {
             const input = event.currentTarget;
-            if (isIpv4 && input.value.endsWith(".")) {
-                const trimmed = input.value.slice(0, -1);
-                if (isControlled) {
-                    if (trimmed !== value) onChange?.(trimmed);
-                } else {
-                    setUncontrolledValue(trimmed);
-                    input.value = trimmed;
+            if (isIpv4) {
+                const trimmed = input.value.endsWith(".") ? input.value.slice(0, -1) : input.value;
+                if (trimmed !== input.value) {
+                    if (isControlled) {
+                        if (trimmed !== value) onChange?.(trimmed);
+                    } else {
+                        setUncontrolledValue(trimmed);
+                        input.value = trimmed;
+                    }
                 }
                 onValueChange?.(parseIpAddress(family, trimmed));
             } else {
-                onValueChange?.(parseIpAddress(family, input.value));
+                const parsed = parseIpv6(input.value);
+                if (parsed === null) {
+                    onValueChange?.(null);
+                } else {
+                    const canonical = formatIpv6(parsed);
+                    if (canonical !== input.value) {
+                        if (isControlled) {
+                            if (canonical !== value) onChange?.(canonical);
+                        } else {
+                            setUncontrolledValue(canonical);
+                            input.value = canonical;
+                        }
+                    }
+                    onValueChange?.(parseIpAddress(family, canonical));
+                }
             }
             onBlur?.(event);
         }}

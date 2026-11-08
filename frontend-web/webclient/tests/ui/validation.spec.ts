@@ -148,6 +148,28 @@ test("port input steps with the arrow keys", async ({page}) => {
     await expect(port).toHaveValue("1");
 });
 
+test("IPv6 addresses are parsed and canonicalized on blur", async ({page}) => {
+    const ip6 = page.locator("#ip6-field");
+    await ip6.fill("2001:0DB8:0000:0000:0000:0000:0000:0001");
+    await ip6.blur();
+
+    await expect(ip6).toHaveValue("2001:db8::1");
+    await expect(page.getByTestId("typed-values")).toContainText('"ip6":"2001:db8::1"');
+});
+
+test("invalid IPv6 addresses are reported and clear after correction", async ({page}) => {
+    const ip6 = page.locator("#ip6-field");
+    await ip6.fill(":::");
+    await ip6.blur();
+
+    await expect(page.locator("#ip6-field-error")).toHaveText(
+        "Enter a valid IPv6 address (for example 2001:db8::1)",
+    );
+
+    await ip6.fill("::1");
+    await expect(page.locator("#ip6-field-error")).toHaveCount(0);
+});
+
 test("server errors are mapped to a field and clear when the user edits it", async ({page}) => {
     await page.getByTestId("server-error").click();
 

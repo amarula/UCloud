@@ -440,8 +440,8 @@ func InputIp(id string, label string, placeholder string, bindPath string) UiNod
 }
 
 // InputIpEx creates an IP input for the given family ("ipv4" or "ipv6"). The value is bound as a
-// string. IPv6 currently renders as a plain text field; its parser/canonical formatter is a
-// frontend follow-up, while providers should validate the bound model value.
+// string. IPv6 accepts compressed notation and is canonicalized by the frontend; providers should
+// still validate the bound model value.
 func InputIpEx(id string, label string, placeholder string, bindPath string, family string) UiNode {
 	requireExplicitId(id, "input_ip")
 	if family != "ipv6" {

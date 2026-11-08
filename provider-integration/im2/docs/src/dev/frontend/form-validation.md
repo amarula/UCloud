@@ -22,9 +22,10 @@ control. `Input`, `TextArea`, `Select`, `Checkbox`, `Radio`, `Toggle` and `DateP
 
 Typed inputs are available for common data types:
 
-- `IpAddressInput` binds an IP address as a string. IPv4 inserts dots automatically while typing and
-  exposes the parsed value through `onValueChange` (`IpAddress` union). `family="ipv6"` is accepted now as
-  a plain text field; the IPv6 parser/canonical formatter is a follow-up.
+- `IpAddressInput` binds an IP address as a string. IPv4 inserts dots automatically while typing; IPv6
+  accepts compressed notation (`::`) and IPv4-mapped tails and canonicalizes on blur. The parsed value is
+  exposed through `onValueChange` (the `IpAddress` union with octets/hextets), and `ipv4()`/`ipv6()`
+  validate the text.
 - `PortInput` binds `number | null`, strips non-digits and supports ArrowUp/ArrowDown stepping.
 
 Both follow the same `value`/`onChange` contract as `Input`, so they work with `useForm`, `Field` and the

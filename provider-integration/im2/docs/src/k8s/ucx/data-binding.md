@@ -71,10 +71,11 @@ ucx.InputIpEx("serverIp6", "Server IPv6", "2001:db8::1", "serverIp6", "ipv6")
 ucx.InputPort("serverPort", "Port", "serverPort", 1, 65535)
 ```
 
-The IPv4 field inserts dots while the user types; this masking is a frontend convenience only. Validate
-the bound values in `OnMessage` (or your normal validation pass) before using them. IPv6 currently binds
-and displays plain text; parse and canonicalize it in the application. The field names must be
-case-compatible with the Go fields (`ServerIp` -> `serverIp`, `ServerPort` -> `serverPort`).
+The IPv4 field inserts dots while the user types. IPv6 accepts compressed notation (`::`) and
+IPv4-mapped tails and is canonicalized on blur. Masking/canonicalization are frontend conveniences
+only; validate the bound values in `OnMessage` (or your normal validation pass) before using them.
+The field names must be case-compatible with the Go fields (`ServerIp` -> `serverIp`,
+`ServerPort` -> `serverPort`).
 
 An empty `InputPort` sends `ValueKind.Null`. Bind it to `*int64` when "not set" must be distinguishable
 from `0`; a plain `int64` will receive the zero value and the field will display `0`.

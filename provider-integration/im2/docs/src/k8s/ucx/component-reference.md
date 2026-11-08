@@ -110,8 +110,8 @@ ucx.DialogEx("confirm", "Confirm action", app.showDialog).Children(
 ### `InputIp`, `InputPort`
 
 `InputIp` binds an IP address as a string. IPv4 addresses get automatic dot insertion in the frontend.
-Use `InputIpEx` with the family `"ipv4"` or `"ipv6"`; IPv6 currently renders as a plain text field and must
-be validated by the application.
+Use `InputIpEx` with the family `"ipv4"` or `"ipv6"`; IPv6 accepts compressed notation (`::`) and
+IPv4-mapped tails and is canonicalized on blur. The application should still validate the bound value.
 
 `InputPort` binds a port as an integer and restricts the frontend input to digit-only values between the
 declared bounds. An empty port is sent as `ValueKind.Null`; use `*int64` for optional ports.

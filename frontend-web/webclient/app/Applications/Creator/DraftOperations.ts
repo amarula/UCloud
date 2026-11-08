@@ -10,6 +10,7 @@
 // unchanged because there is no safe replacement value.
 
 import {A2Yaml, A2Parameter, A2EnumOption} from "@/Applications/Creator/Draft";
+import {port} from "@/Validation/Validators";
 import {CreatorDraft, CreatorCustomMeta, CreatorValidationError, CreatorValidationState, assignParameterId, creatorStableId, emptyValidationState} from "@/Applications/Creator/Draft";
 import {
     invocationFindTags,
@@ -819,10 +820,26 @@ export function validateApplicationLocal(application: A2Yaml): CreatorValidation
 
     const seenNames = new Set<string>();
     const names = application.parametersOrder;
+    const orderedNames = new Set(names);
+
+    for (const name of Object.keys(application.parameters)) {
+        if (!orderedNames.has(name)) {
+            errors.push({
+                parameterName: name,
+                message: `Parameter "${name}" is missing from the parameter order.`,
+            });
+        }
+    }
 
     for (const name of names) {
         const param = application.parameters[name];
-        if (!param) continue;
+        if (!param) {
+            errors.push({
+                parameterName: name,
+                message: `Parameter "${name}" is missing from the parameters map.`,
+            });
+            continue;
+        }
 
         if (!name || name.trim() === "") {
             errors.push({parameterName: name, message: "Parameter name must not be empty."});
@@ -847,6 +864,13 @@ export function validateApplicationLocal(application: A2Yaml): CreatorValidation
             case "Enumeration":
                 validateEnumeration(param, name, errors);
                 break;
+        }
+    }
+
+    for (const [kind, control] of [["Web", application.web], ["VNC", application.vnc]] as const) {
+        if (control?.enabled && control.port != null) {
+            const message = port({message: `${kind} port must be between 1 and 65535.`})(control.port);
+            if (message !== null) errors.push({parameterName: null, message});
         }
     }
 
@@ -917,9 +941,23 @@ function validateNumeric(
     if (step != null && step <= 0) {
         errors.push({parameterName: name, message: "Step must be greater than zero."});
     }
+    if (param.type === "Integer") {
+        if (min != null && !Number.isInteger(min)) {
+            errors.push({parameterName: name, message: "Minimum must be an integer."});
+        }
+        if (max != null && !Number.isInteger(max)) {
+            errors.push({parameterName: name, message: "Maximum must be an integer."});
+        }
+        if (step != null && !Number.isInteger(step)) {
+            errors.push({parameterName: name, message: "Step must be an integer."});
+        }
+    }
     const def = finiteOr(param.defaultValue);
     if (param.defaultValue != null && !Number.isFinite(param.defaultValue)) {
         errors.push({parameterName: name, message: "Default value must be a finite number."});
+    }
+    if (param.type === "Integer" && def != null && !Number.isInteger(def)) {
+        errors.push({parameterName: name, message: "Default value must be an integer."});
     }
     if (def != null) {
         if (min != null && def < min) {
@@ -927,6 +965,12 @@ function validateNumeric(
         }
         if (max != null && def > max) {
             errors.push({parameterName: name, message: "Default value is above the maximum."});
+        }
+        if (step != null && step > 0) {
+            const steps = (def - (min ?? 0)) / step;
+            if (Math.abs(steps - Math.round(steps)) > 1e-9) {
+                errors.push({parameterName: name, message: "Default value is not aligned with the step."});
+            }
         }
     }
 }
@@ -942,6 +986,9 @@ function validateEnumeration(
     }
     const seenValues = new Set<string>();
     for (const opt of param.options) {
+        if (opt.value === "") {
+            errors.push({parameterName: name, message: "Enumeration options must have a non-empty value."});
+        }
         if (seenValues.has(opt.value)) {
             errors.push({parameterName: name, message: `Duplicate enumeration value: "${opt.value}".`});
         }

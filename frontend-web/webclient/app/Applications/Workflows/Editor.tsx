@@ -9,6 +9,8 @@ import {
 } from "@/UtilityFunctions";
 import {WorkflowSpecification} from "@/Applications/Workflows/index";
 import {Box, Button, Flex, Input, Label} from "@/ui-components";
+import {FieldError} from "@/ui-components/Field";
+import {required, pathSegment} from "@/Validation/Validators";
 import {IconButton} from "@/ui-components/IconButton";
 import {callAPI} from "@/Authentication/DataHook";
 import * as WorkflowApi from ".";
@@ -37,6 +39,7 @@ const WorkflowEditor: React.FunctionComponent<{
     const [isOverwriting, setIsOverwriting] = useState<string | null>(null);
     const didUnmount = useDidUnmount();
     const [error, setError] = useState<string | null>(null);
+    const [pathError, setPathError] = useState<string | null>(null);
     const [savedId, setSavedId] = useState<string | null>(null);
 
     React.useEffect(() => {
@@ -135,8 +138,18 @@ const WorkflowEditor: React.FunctionComponent<{
         ev.preventDefault();
 
         const data = new FormData(ev.target as HTMLFormElement);
-        const name = data.get("name")! as string;
-        if (!name) return;
+        const rawName = data.get("name") as string | null;
+        const name = rawName?.trim() ?? "";
+
+        const pathMessage = required({message: "Enter a name for the script"})(name) ??
+            (name.split("/").some(segment => segment === "")
+                ? "The path cannot contain empty segments"
+                : name.split("/").map(segment => pathSegment()(segment)).find(message => message !== null) ?? null);
+        if (pathMessage !== null) {
+            setPathError(pathMessage);
+            return;
+        }
+        setPathError(null);
 
         setIsSaving(false);
         setCurrentPath(name);
@@ -256,7 +269,7 @@ const WorkflowEditor: React.FunctionComponent<{
                     boxShadow: "var(--defaultShadow)",
                     zIndex: 1000000000,
                 }}>
-                    <form onSubmit={onSaveCopy} onBlur={(ev) => {
+                    <form onSubmit={onSaveCopy} noValidate onBlur={(ev) => {
                         if (!savingRef.current) setIsSaving(false);
                     }}>
                         <Label>
@@ -267,8 +280,16 @@ const WorkflowEditor: React.FunctionComponent<{
                                 placeholder={"My script"}
                                 defaultValue={currentPath ?? ""}
                                 autoFocus
+                                error={pathError !== null}
+                                errorId="workflow-path-error"
+                                aria-describedby={pathError !== null ? "workflow-path-error" : undefined}
+                                onChange={() => {
+                                    if (pathError !== null) setPathError(null);
+                                }}
                             />
                         </Label>
+                        {pathError === null ? null :
+                            <FieldError id="workflow-path-error">{pathError}</FieldError>}
                         <Flex gap={"8px"} mt={"8px"}>
                             <Box flexGrow={1} />
                             <Button color={"errorMain"} type={"button"}
@@ -376,16 +397,18 @@ function validateParameter(parameter: any): ApplicationParameter | string {
 
         case "Integer": {
             const defaultValue = parameter["defaultValue"];
-            if (defaultValue && typeof defaultValue !== "number") return "expected 'defaultValue' to be an integer";
+            if (defaultValue != null && !Number.isInteger(defaultValue)) return "expected 'defaultValue' to be an integer";
 
             const min = parameter["min"];
-            if (min != null && typeof min !== "number") return "expected 'min' to be an integer";
+            if (min != null && !Number.isInteger(min)) return "expected 'min' to be an integer";
 
             const max = parameter["max"];
-            if (max != null && typeof max !== "number") return "expected 'max' to be an integer";
+            if (max != null && !Number.isInteger(max)) return "expected 'max' to be an integer";
 
             const step = parameter["step"];
-            if (step != null && typeof step !== "number") return "expected 'step' to be an integer";
+            if (step != null && !Number.isInteger(step)) return "expected 'step' to be an integer";
+            if (min != null && max != null && min > max) return "expected 'min' to be less than or equal to 'max'";
+            if (step != null && step <= 0) return "expected 'step' to be greater than zero";
 
             return {
                 type: "integer",
@@ -400,16 +423,20 @@ function validateParameter(parameter: any): ApplicationParameter | string {
 
         case "FloatingPoint": {
             const defaultValue = parameter["defaultValue"];
-            if (defaultValue && typeof defaultValue !== "number") return "expected 'defaultValue' to be an integer";
+            if (defaultValue != null && (typeof defaultValue !== "number" || !Number.isFinite(defaultValue))) {
+                return "expected 'defaultValue' to be a number";
+            }
 
             const min = parameter["min"];
-            if (min != null && typeof min !== "number") return "expected 'min' to be an integer";
+            if (min != null && (typeof min !== "number" || !Number.isFinite(min))) return "expected 'min' to be a number";
 
             const max = parameter["max"];
-            if (max != null && typeof max !== "number") return "expected 'max' to be an integer";
+            if (max != null && (typeof max !== "number" || !Number.isFinite(max))) return "expected 'max' to be a number";
 
             const step = parameter["step"];
-            if (step != null && typeof step !== "number") return "expected 'step' to be an integer";
+            if (step != null && (typeof step !== "number" || !Number.isFinite(step))) return "expected 'step' to be a number";
+            if (min != null && max != null && min > max) return "expected 'min' to be less than or equal to 'max'";
+            if (step != null && step <= 0) return "expected 'step' to be greater than zero";
 
             return {
                 type: "floating_point",
@@ -443,8 +470,10 @@ function validateParameter(parameter: any): ApplicationParameter | string {
 
             const options = parameter["options"];
             if (!Array.isArray(options)) return "expected 'options' to be an array";
+            if (options.length === 0) return "expected 'options' to contain at least one option";
 
             const parsedOptions: EnumOption[] = [];
+            const seenValues = new Set<string>();
 
             for (let i = 0; i < options.length; i++) {
                 const opt = options[i];
@@ -455,8 +484,15 @@ function validateParameter(parameter: any): ApplicationParameter | string {
 
                 const value = opt["value"];
                 if (typeof value !== "string") return `expected 'options[${i}] to have a 'value' property of type string`;
+                if (value === "") return `expected 'options[${i}] to have a non-empty 'value'`;
+                if (seenValues.has(value)) return `expected 'options[${i}] to have a unique 'value'`;
+                seenValues.add(value);
 
                 parsedOptions.push({name: title, value});
+            }
+
+            if (defaultValue != null && defaultValue !== "" && !seenValues.has(defaultValue)) {
+                return "expected 'defaultValue' to be one of the declared options";
             }
 
             return {

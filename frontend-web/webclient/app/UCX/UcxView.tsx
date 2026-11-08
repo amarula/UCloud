@@ -1217,8 +1217,25 @@ const baseComponents: UcxComponentRegistry = {
             mt={label === "" ? undefined : 8}
             max={max}
             onChange={ev => {
-                const parsed = parseInt(ev.currentTarget.value, 10);
-                fn.sendBoundInput(node, {kind: ValueKind.S64, s64: isNaN(parsed) ? 0 : parsed}, model, scope);
+                const raw = ev.currentTarget.value;
+                if (raw === "") {
+                    ev.currentTarget.setCustomValidity("");
+                    fn.sendBoundInput(node, {kind: ValueKind.S64, s64: 0}, model, scope);
+                    return;
+                }
+
+                const parsed = parseInt(raw, 10);
+                const hasRange = max > min;
+                const invalid = isNaN(parsed) || (hasRange && (parsed < min || parsed > max));
+                ev.currentTarget.setCustomValidity(
+                    invalid ? `Enter a number between ${min} and ${max}.` : "",
+                );
+                if (invalid) {
+                    ev.currentTarget.reportValidity();
+                    return;
+                }
+
+                fn.sendBoundInput(node, {kind: ValueKind.S64, s64: parsed}, model, scope);
             }}
         />;
         return withFieldLabel(label, input);

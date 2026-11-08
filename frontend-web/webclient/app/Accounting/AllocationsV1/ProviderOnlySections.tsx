@@ -14,6 +14,8 @@ import {callAPI} from "@/Authentication/DataHook";
 import * as Gifts from "@/Accounting/Gifts";
 import {Client} from "@/Authentication/HttpClientInstance";
 import {sendFailureNotification, sendSuccessNotification} from "@/Notifications";
+import {hostname, numberRange, required} from "@/Validation/Validators";
+import {dateInputToTimestamp, timestampToDateInput} from "@/Utilities/DateUtilities";
 
 const wayfIdpsPairs = WAYF.wayfIdps.map(it => ({value: it, content: it}));
 
@@ -119,13 +121,28 @@ export const GiftSection: React.FunctionComponent<{
             renewEvery: state.gifts.renewEvery
         };
 
+        const titleMessage = required({message: "Enter a gift title"})(state.gifts.title?.trim() ?? "");
+        if (titleMessage !== null) {
+            sendFailureNotification(titleMessage);
+            return;
+        }
+
         if (state.gifts.domainAllow) {
-            const domains = state.gifts.domainAllow.split(",").map(it => it.trim());
+            const domains = state.gifts.domainAllow.split(",").map(it => it.trim().toLowerCase());
             for (const domain of domains) {
+                if (domain === "") continue;
                 if (domain === "all-ucloud-users") {
                     // NOTE(Dan): undocumented because most people really should not do this
                     gift.criteria.push({type: "anyone"});
                 } else {
+                    const domainMessage = hostname({
+                        requireDot: true,
+                        message: `Enter a valid email domain: ${domain}`,
+                    })(domain);
+                    if (domainMessage !== null) {
+                        sendFailureNotification(domainMessage);
+                        return;
+                    }
                     gift.criteria.push({
                         type: "email",
                         domain: domain,
@@ -135,9 +152,17 @@ export const GiftSection: React.FunctionComponent<{
         }
 
         if (state.gifts.domainExclude) {
-            const domains = state.gifts.domainExclude.split(",").map(it => it.trim());
+            const domains = state.gifts.domainExclude.split(",").map(it => it.trim().toLowerCase());
             for (const domain of domains) {
                 if (domain) {
+                    const domainMessage = hostname({
+                        requireDot: true,
+                        message: `Enter a valid email domain: ${domain}`,
+                    })(domain);
+                    if (domainMessage !== null) {
+                        sendFailureNotification(domainMessage);
+                        return;
+                    }
                     gift.excludeCriteria!.push({
                         type: "email",
                         domain: domain,
@@ -165,6 +190,11 @@ export const GiftSection: React.FunctionComponent<{
             const actualAmount = isCredit
                 ? Accounting.normalizedBalanceToRaw(resolvedCategory, amount)
                 : Accounting.allocationInputToRaw(resolvedCategory, amount);
+            const amountMessage = numberRange({min: 0, message: "Enter a non-negative resource amount"})(actualAmount);
+            if (amountMessage !== null) {
+                sendFailureNotification(amountMessage);
+                return;
+            }
             if (actualAmount === 0) continue;
 
             gift.resources.push({
@@ -402,6 +432,7 @@ export const GiftSection: React.FunctionComponent<{
                                             right={<Flex gap={"4px"}>
                                                 <Input
                                                     height={20}
+                                                    min={0}
                                                     placeholder={"0"}
                                                     name={`gift-resource-${cat.name}/${cat.provider}`}
                                                     onInput={onGiftInput}
@@ -458,7 +489,7 @@ export const RootAllocationSections: React.FunctionComponent<{
 
             case "root-start":
             case "root-end": {
-                const date = rootDateInputToTimestamp(value, name === "root-end");
+                const date = dateInputToTimestamp(value, name === "root-end");
                 if (date === undefined) return;
                 dispatchEvent({
                     type: "UpdateRootAllocations",
@@ -488,6 +519,10 @@ export const RootAllocationSections: React.FunctionComponent<{
 
         const start = state.rootAllocations.start;
         const end = state.rootAllocations.end;
+        if (!Number.isFinite(start) || !Number.isFinite(end)) {
+            sendFailureNotification("Choose a valid allocation period.");
+            return;
+        }
         if (end < start) {
             sendFailureNotification("End date must be on or after the start date.");
             return;
@@ -506,17 +541,29 @@ export const RootAllocationSections: React.FunctionComponent<{
                     return;
                 }
 
+                const quota = Accounting.isCreditUnit(Accounting.explainUnit(resolvedCategory).name)
+                    ? Accounting.normalizedBalanceToRaw(resolvedCategory, amount)
+                    : Accounting.allocationInputToRaw(resolvedCategory, amount);
+                const amountMessage = numberRange({min: 0, message: "Enter a non-negative resource amount"})(quota);
+                if (amountMessage !== null) {
+                    sendFailureNotification(amountMessage);
+                    return;
+                }
+
                 requests.push({
                     category: {
                         name: category,
                         provider,
                     },
-                    quota: Accounting.isCreditUnit(Accounting.explainUnit(resolvedCategory).name)
-                        ? Accounting.normalizedBalanceToRaw(resolvedCategory, amount)
-                        : Accounting.allocationInputToRaw(resolvedCategory, amount),
+                    quota,
                     start,
                     end,
                 });
+            }
+
+            if (requests.length === 0) {
+                sendFailureNotification("Add at least one resource.");
+                return;
             }
 
             await callAPI(Accounting.rootAllocate(bulkRequestOf(...requests)));
@@ -569,8 +616,8 @@ export const RootAllocationSections: React.FunctionComponent<{
                             <Input
                                 type="date"
                                 name={"root-start"}
-                                value={rootTimestampToDateInput(state.rootAllocations.start)}
-                                max={rootTimestampToDateInput(state.rootAllocations.end)}
+                                value={timestampToDateInput(state.rootAllocations.start)}
+                                max={timestampToDateInput(state.rootAllocations.end)}
                                 onInput={onRootAllocationInput}
                                 required
                             />
@@ -580,8 +627,8 @@ export const RootAllocationSections: React.FunctionComponent<{
                             <Input
                                 type="date"
                                 name={"root-end"}
-                                value={rootTimestampToDateInput(state.rootAllocations.end)}
-                                min={rootTimestampToDateInput(state.rootAllocations.start)}
+                                value={timestampToDateInput(state.rootAllocations.end)}
+                                min={timestampToDateInput(state.rootAllocations.start)}
                                 onInput={onRootAllocationInput}
                                 required
                             />
@@ -601,6 +648,7 @@ export const RootAllocationSections: React.FunctionComponent<{
                                     right={<Flex gap={"4px"}>
                                         <Input
                                             height={20}
+                                            min={0}
                                             placeholder={"0"}
                                             name={`root-resource-${cat.name}/${cat.provider}`}
                                             value={state.rootAllocations?.resources?.[`${cat.name}/${cat.provider}`] ?? ""}
@@ -620,25 +668,4 @@ export const RootAllocationSections: React.FunctionComponent<{
             <Box mt={32} />
         </>}
     </>;
-}
-
-function rootTimestampToDateInput(timestamp: number): string {
-    const date = new Date(timestamp);
-    const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-    const day = String(date.getUTCDate()).padStart(2, "0");
-    return `${date.getUTCFullYear()}-${month}-${day}`;
-}
-
-function rootDateInputToTimestamp(value: string, endOfDay = false): number | undefined {
-    const parts = value.split("-").map(Number);
-    if (parts.length !== 3 || parts.some(it => !Number.isInteger(it))) return undefined;
-    const [year, month, day] = parts;
-    const timestamp = endOfDay
-        ? Date.UTC(year, month - 1, day + 1) - 1
-        : Date.UTC(year, month - 1, day);
-    const date = new Date(timestamp);
-    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
-        return undefined;
-    }
-    return timestamp;
 }

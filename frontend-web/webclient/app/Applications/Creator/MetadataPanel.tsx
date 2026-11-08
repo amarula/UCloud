@@ -35,6 +35,8 @@ import {Flex} from "@/ui-components";
 import {ProviderLogo} from "@/Providers/ProviderLogo";
 import {ProviderTitle} from "@/Providers/ProviderTitle";
 import {RichSelectProps} from "@/ui-components/RichSelect";
+import {FieldError} from "@/ui-components/Field";
+import {port} from "@/Validation/Validators";
 import {MandatoryField} from "@/UtilityComponents";
 import {dialogStore} from "@/Dialog/DialogStore";
 import {defaultModalStyle, fileSelectorModalStyle, largeModalStyle, slimModalStyle} from "@/Utilities/ModalUtilities";
@@ -554,6 +556,7 @@ function WebControl(props: {
 }): React.ReactNode {
     const web = props.application.web ?? {enabled: false, port: null};
     const enabled = web.enabled;
+    const portError = enabled && web.port != null ? port()(web.port) : null;
     return (
         <>
             <FeatureToggle
@@ -562,16 +565,24 @@ function WebControl(props: {
                 onChange={() => props.onUpdate({enabled: !enabled, port: web.port ?? null})}
             />
             {enabled ? (
-                <Label className="panel-field">
-                    <span className="panel-field-label">Port</span>
-                    <Input
-                        className={PanelInputClass}
-                        type="number"
-                        value={web.port ?? ""}
-                        onChange={e => props.onUpdate({enabled, port: e.target.value === "" ? null : parseInt(e.target.value, 10)})}
-                        placeholder="8080"
-                    />
-                </Label>
+                <>
+                    <Label className="panel-field">
+                        <span className="panel-field-label">Port</span>
+                        <Input
+                            className={PanelInputClass}
+                            type="number"
+                            min={1}
+                            max={65535}
+                            value={web.port ?? ""}
+                            onChange={e => props.onUpdate({enabled, port: e.target.value === "" ? null : parseInt(e.target.value, 10)})}
+                            placeholder="8080"
+                            error={portError !== null}
+                            errorId="creator-web-port-error"
+                            aria-describedby={portError !== null ? "creator-web-port-error" : undefined}
+                        />
+                    </Label>
+                    {portError === null ? null : <FieldError id="creator-web-port-error">{portError}</FieldError>}
+                </>
             ) : null}
         </>
     );
@@ -583,6 +594,7 @@ function VncControl(props: {
 }): React.ReactNode {
     const vnc = props.application.vnc ?? {enabled: false, port: null, password: null};
     const enabled = vnc.enabled;
+    const portError = enabled && vnc.port != null ? port()(vnc.port) : null;
     return (
         <>
             <FeatureToggle
@@ -597,11 +609,17 @@ function VncControl(props: {
                         <Input
                             className={PanelInputClass}
                             type="number"
+                            min={1}
+                            max={65535}
                             value={vnc.port ?? ""}
                             onChange={e => props.onUpdate({...vnc, port: e.target.value === "" ? null : parseInt(e.target.value, 10)})}
                             placeholder="5900"
+                            error={portError !== null}
+                            errorId="creator-vnc-port-error"
+                            aria-describedby={portError !== null ? "creator-vnc-port-error" : undefined}
                         />
                     </Label>
+                    {portError === null ? null : <FieldError id="creator-vnc-port-error">{portError}</FieldError>}
                     <Label className="panel-field">
                         <span className="panel-field-label">Password</span>
                         <Input

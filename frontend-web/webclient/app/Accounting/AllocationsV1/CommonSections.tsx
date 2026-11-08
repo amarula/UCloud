@@ -66,6 +66,7 @@ import {callAPIWithErrorHandler} from "@/Authentication/DataHook";
 import {DatePickerClass} from "@/ui-components/DatePicker";
 import {getProviderTitle} from "@/Providers/ProviderTitle";
 import {sendFailureNotification, sendInformationNotification, sendSuccessNotification} from "@/Notifications";
+import {numberRange} from "@/Validation/Validators";
 
 const allocationFiltersModalStyle: ReactModal.Styles = {
     ...largeModalStyle,
@@ -931,16 +932,22 @@ function openUpdater(
             if (quota == originalQuota && originalStart == periodRef.start && originalEnd == periodRef.end) {
                 sendInformationNotification("No changes made");
                 dialogStore.success()
-            } else if (reason === "") {
+            } else if (reason.trim() === "") {
                 sendFailureNotification("Missing reason");
+            } else if (numberRange({min: 0, message: "Enter a non-negative quota"})(quota) !== null) {
+                sendFailureNotification("Enter a non-negative quota");
+            } else if (periodRef.start == null || periodRef.end == null) {
+                sendFailureNotification("Choose an allocation period");
+            } else if (periodRef.end.getTime() <= periodRef.start.getTime()) {
+                sendFailureNotification("End date must be after the start date");
             } else {
                 const success = (await callAPIWithErrorHandler(
                     Accounting.updateAllocationV2(bulkRequestOf({
                         allocationId: allocationId,
                         newQuota: quota,
-                        newStart: periodRef.start?.getTime() ?? new Date().getTime(),
-                        newEnd: periodRef.end?.getTime() ?? new Date().getTime(),
-                        reason: reason,
+                        newStart: periodRef.start.getTime(),
+                        newEnd: periodRef.end.getTime(),
+                        reason: reason.trim(),
                     }))
                 )) !== null;
 

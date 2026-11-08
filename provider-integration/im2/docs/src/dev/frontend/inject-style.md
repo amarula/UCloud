@@ -77,8 +77,8 @@ As the CSS standard is continuously updated, some features might be supported in
 
 ## Material Design 3 theme
 
-An opt-in Material Design 3 theme is available. It is disabled by default and is enabled with `?m3=1` or
-`__ucloudM3.enable()` in the browser console (persisted in `localStorage["m3-enabled"]`).
+The Material Design 3 theme is enabled by default. It can be disabled with `?m3=0` or
+`__ucloudM3.disable()` in the browser console (persisted in `localStorage["m3-enabled"]`).
 
 The tokens are defined in [`app/Assets/M3Tokens.css`](https://github.com/SDU-eScience/UCloud/blob/master/frontend-web/webclient/app/Assets/M3Tokens.css)
 and are scoped behind the `m3` class on `<html>`. Component-specific M3 rules must be added to the component's

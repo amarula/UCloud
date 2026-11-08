@@ -49,7 +49,8 @@ export function applyM3Flag(): void {
         window.history.replaceState({}, "",
             window.location.pathname + (query ? `?${query}` : "") + window.location.hash);
     } else {
-        setM3Enabled(localStorage.getItem(M3_STORAGE_KEY) === "true", false);
+        // NOTE: M3 is the default. Only an explicit opt-out keeps the legacy theme.
+        setM3Enabled(localStorage.getItem(M3_STORAGE_KEY) !== "false", false);
     }
 }
 

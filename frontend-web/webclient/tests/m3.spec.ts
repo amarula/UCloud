@@ -3,7 +3,7 @@ import {default as data} from "./test_data.json" with {type: "json"};
 import {User} from "./shared";
 
 const user = data.users.with_resources;
-const m3Expected = process.env.UCLOUD_M3 === "1";
+const m3Expected = process.env.UCLOUD_M3 !== "0" && process.env.UCLOUD_M3 !== "false";
 
 test.beforeEach(async ({page}) => {
     if (data.login_cookie) {

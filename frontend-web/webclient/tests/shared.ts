@@ -7,9 +7,13 @@ import {default as providerAndProductsImport} from "./provider_and_products.json
 
 const LoginPageUrl = ucloudUrl("login");
 
-// NOTE: Must run before the first navigation so the flag is present when the application boots.
+// NOTE: Must run before the first navigation so the flag is present when the application boots. M3 is the
+// default, so only an explicit UCLOUD_M3=0 switches the suite to the legacy theme.
 export async function applyM3TestFlag(page: Page): Promise<void> {
-    if (process.env.UCLOUD_M3 === "1") {
+    const value = process.env.UCLOUD_M3;
+    if (value === "0" || value === "false") {
+        await page.addInitScript(() => localStorage.setItem("m3-enabled", "false"));
+    } else if (value === "1" || value === "true") {
         await page.addInitScript(() => localStorage.setItem("m3-enabled", "true"));
     }
 }

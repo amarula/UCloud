@@ -23,7 +23,7 @@
         "refresh-icons-m3": "npm run icons-m3-sync && npm run icons-m3-clean && npm run icons-m3-components && npm run icons-m3-index && node scripts/check-icon-map.js",
         "icons-check": "node scripts/check-icon-map.js",
         "test": "npx playwright test",
-        "test-m3": "UCLOUD_M3=1 npx playwright test",
+        "test-legacy": "UCLOUD_M3=0 npx playwright test",
         "screenshots-m3": "M3_SCREENSHOTS=1 npx playwright test --project=chromium tests/m3-screenshots.spec.ts",
         "test-ui": "npx playwright test --ui",
         "test-headed": "npx playwright test --headed",

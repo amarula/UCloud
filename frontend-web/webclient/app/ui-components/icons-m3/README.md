@@ -1,6 +1,6 @@
 # Material Symbols icon set
 
-Generated, flag-scoped icon namespace used by `Icon` when the M3 theme is enabled.
+Generated, flag-scoped icon namespace used by `Icon` when the M3 theme is active (the default).
 
 ## Adding or changing an icon
 

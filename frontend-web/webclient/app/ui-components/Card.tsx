@@ -42,6 +42,14 @@ export const CardClass = injectStyle("card", k => `
         padding: 20px;
         box-sizing: border-box;
     }
+
+    :where(html.m3) ${k} {
+        border-radius: var(--m3-shape-medium);
+        box-shadow: var(--m3-elevation-level1);
+        background-color: var(--m3-surface-container-low);
+        border: 1px solid var(--m3-outline-variant);
+        color: var(--m3-on-surface);
+    }
 `);
 
 export const Card: React.FunctionComponent<CardProps> = props => {

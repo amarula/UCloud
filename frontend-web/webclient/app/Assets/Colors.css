@@ -3,10 +3,10 @@ html {
 }
 
 html.light {
-    --primaryMain: var(--blue-60);
+    --primaryMain: var(--m3-primary);
     --primaryLight: var(--blue-50);
     --primaryDark: var(--blue-70);
-    --primaryContrast: #ffffff;
+    --primaryContrast: var(--m3-on-primary);
     --primaryContrastAlt: #a6a8a9;
     --secondaryMain: var(--gray-10);
     --secondaryLight: var(--gray-5);
@@ -33,17 +33,17 @@ html.light {
     --successDark: var(--green-60);
     --successContrast: #ffffff;
     --successContrastAlt: #a6a8a9;
-    --backgroundDefault: #ffffff;
-    --borderColor: var(--gray-20);
+    --backgroundDefault: var(--m3-surface);
+    --borderColor: var(--m3-outline-variant);
     --borderColorHover: var(--gray-30);
-    --backgroundCard: #ffffff;
+    --backgroundCard: var(--m3-surface-container-low);
     --backgroundCardHover: var(--gray-5);
     --backgroundDisabled: var(--gray-5);
-    --textPrimary: #212529;
-    --textSecondary: #646669;
+    --textPrimary: var(--m3-on-surface);
+    --textSecondary: var(--m3-on-surface-variant);
     --textDisabled: #909294;
     --rowHover: var(--gray-5);
-    --rowActive: var(--blue-10);
+    --rowActive: var(--m3-primary-container);
     --gradientStart: var(--blue-30);
     --gradientEnd: var(--blue-20);
     --linkColorHover: var(--primaryDark);
@@ -91,10 +91,10 @@ html.light {
 
 html.dark {
     --modalShadow: rgba(0, 0, 0, 0.75);
-    --primaryMain: var(--blue-80);
+    --primaryMain: var(--m3-primary);
     --primaryLight: var(--blue-70);
     --primaryDark: var(--blue-90);
-    --primaryContrast: #ffffff;
+    --primaryContrast: var(--m3-on-primary);
     --primaryContrastAlt: #a6a8a9;
     --secondaryMain: var(--gray-30);
     --secondaryLight: var(--gray-20);
@@ -121,17 +121,17 @@ html.dark {
     --successDark: var(--green-60);
     --successContrast: #ffffff;
     --successContrastAlt: #a6a8a9;
-    --backgroundDefault: var(--gray-100);
-    --borderColor: var(--gray-80);
+    --backgroundDefault: var(--m3-surface);
+    --borderColor: var(--m3-outline-variant);
     --borderColorHover: var(--gray-70);
-    --backgroundCard: var(--gray-90);
+    --backgroundCard: var(--m3-surface-container-low);
     --backgroundCardHover: var(--gray-90);
     --backgroundDisabled: var(--gray-90);
-    --textPrimary: #ffffff;
-    --textSecondary: #bcbebf;
+    --textPrimary: var(--m3-on-surface);
+    --textSecondary: var(--m3-on-surface-variant);
     --textDisabled: #909294;
     --rowHover: var(--gray-90);
-    --rowActive: var(--blue-90);
+    --rowActive: var(--m3-primary-container);
     --gradientStart: var(--blue-90);
     --gradientEnd: var(--blue-80);
     --linkColor: var(--blue-50);

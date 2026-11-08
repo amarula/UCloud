@@ -1,9 +1,11 @@
 import Flex from "@/ui-components/Flex";
 import ReactModal from "react-modal";
 
+const modalRadius = "var(--m3-shape-extra-large, 6px)";
+
 export const largeModalStyle: ReactModal.Styles = {
     content: {
-        borderRadius: "6px",
+        borderRadius: modalRadius,
         width: "900px",
         minHeight: "400px",
         height: "80vh",
@@ -22,7 +24,7 @@ export const largeModalStyle: ReactModal.Styles = {
 
 export const fileSelectorModalStyle: ReactModal.Styles = {
     content: {
-        borderRadius: "6px",
+        borderRadius: modalRadius,
         width: "min(1200px, calc(100vw - 24px))",
         height: "90vh",
         maxHeight: "90vh",
@@ -39,7 +41,7 @@ export const fileSelectorModalStyle: ReactModal.Styles = {
 
 export const fullScreenModalStyle: ReactModal.Styles = {
     content: {
-        borderRadius: "6px",
+        borderRadius: modalRadius,
         width: "94vw",
         height: "94vh",
         position: "absolute",
@@ -60,7 +62,7 @@ export const slimModalStyle: ReactModal.Styles = {
         position: "absolute",
         left: "50%",
         transform: "translateX(-50%)",
-        borderRadius: "6px",
+        borderRadius: modalRadius,
         minWidth: "200px",
         width: "600px",
         minHeight: "200px",
@@ -77,7 +79,7 @@ export const slimModalStyle: ReactModal.Styles = {
 
 export const defaultModalStyle: ReactModal.Styles = {
     content: {
-        borderRadius: "6px",
+        borderRadius: modalRadius,
         width: "min(900px, calc(100vw - 10px))",
         minHeight: "min(200px, calc(100vh - 10px))",
         maxHeight: "calc(100vh - 20px)",

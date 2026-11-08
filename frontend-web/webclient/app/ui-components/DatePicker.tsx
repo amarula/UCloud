@@ -32,6 +32,26 @@ export const DatePickerClass = injectStyle("date-picker", k => `
         background: var(--backgroundDisabled);
         color: var(--textDisabled);
     }
+
+    :where(html.m3) ${k} {
+        border-radius: var(--m3-shape-extra-small);
+        border-color: var(--m3-on-surface-variant);
+        color: var(--m3-on-surface);
+    }
+
+    :where(html.m3) ${k}:hover {
+        border-color: var(--m3-on-surface);
+    }
+
+    :where(html.m3) ${k}:focus {
+        outline: 0;
+        border-color: var(--m3-primary);
+        box-shadow: 0 0 0 1px var(--m3-primary);
+    }
+
+    :where(html.m3) ${k}::placeholder {
+        color: var(--m3-on-surface-variant);
+    }
 `);
 
 export const DatePicker: React.FunctionComponent<DatePickerProps & BoxProps> = props => {

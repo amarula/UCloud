@@ -611,6 +611,53 @@ const TabStripClass = injectStyle("tab-strip", k => `
     ${k} .tab-strip-item[data-active="true"] .tab-strip-close {
         opacity: 1;
     }
+
+    :where(html.m3) ${k} .tab-strip-item {
+        border-radius: var(--m3-shape-small);
+        border-color: var(--m3-outline-variant);
+        color: var(--m3-on-surface-variant);
+        font-size: var(--m3-typescale-label-large-size);
+        font-weight: var(--m3-typescale-label-large-weight);
+        letter-spacing: var(--m3-typescale-label-large-tracking);
+    }
+
+    :where(html.m3) ${k}[data-slim="true"] .tab-strip-item {
+        border-radius: var(--m3-shape-small);
+    }
+
+    :where(html.m3) ${k} .tab-strip-item:hover {
+        background: var(--m3-state-hover);
+        border-color: var(--m3-outline);
+        color: var(--m3-on-surface);
+    }
+
+    :where(html.m3) ${k} .tab-strip-item[data-active="true"] {
+        background: var(--m3-secondary-container);
+        border-color: transparent;
+        color: var(--m3-on-secondary-container);
+    }
+
+    html.dark.m3 ${k} .tab-strip-item[data-active="true"] {
+        background: var(--m3-secondary-container);
+        border-color: transparent;
+        color: var(--m3-on-secondary-container);
+    }
+
+    :where(html.m3) ${k} .tab-strip-item:focus-visible,
+    :where(html.m3) ${k} .tab-strip-close:focus-visible {
+        outline: var(--m3-focus-ring);
+        outline-offset: var(--m3-focus-ring-offset);
+    }
+
+    :where(html.m3) ${k} .tab-strip-close {
+        border-radius: var(--m3-shape-full);
+        color: var(--m3-on-surface-variant);
+    }
+
+    :where(html.m3) ${k} .tab-strip-close:hover {
+        background: var(--m3-state-hover);
+        color: var(--m3-on-surface);
+    }
 `);
 
 const TabTitleSlot = injectStyle("tab-strip-title-slot", k => `

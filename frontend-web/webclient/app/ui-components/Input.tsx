@@ -89,6 +89,42 @@ export const InputClass = injectStyle("input", k => `
     ${k}[data-no-border="true"] {
         border-width: 0;
     }
+
+    :where(html.m3) ${k} {
+        border-radius: var(--m3-shape-extra-small);
+        border-color: var(--m3-on-surface-variant);
+        background-color: var(--m3-surface);
+        color: var(--m3-on-surface);
+    }
+
+    :where(html.m3) ${k}:hover {
+        border-color: var(--m3-on-surface);
+    }
+
+    :where(html.m3) ${k}:focus {
+        border-color: var(--m3-primary);
+        box-shadow: 0 0 0 1px var(--m3-primary);
+    }
+
+    :where(html.m3) ${k}::placeholder {
+        color: var(--m3-on-surface-variant);
+    }
+
+    :where(html.m3) ${k}[data-error="true"],
+    :where(html.m3) ${k}:invalid:not(:placeholder-shown) {
+        border-color: var(--m3-error);
+    }
+
+    :where(html.m3) ${k}[data-error="true"]:focus,
+    :where(html.m3) ${k}:invalid:not(:placeholder-shown):focus {
+        box-shadow: 0 0 0 1px var(--m3-error);
+    }
+
+    :where(html.m3) ${k}:disabled {
+        background: var(--m3-surface-container);
+        color: color-mix(in srgb, var(--m3-on-surface) 38%, transparent);
+        border-color: var(--m3-outline-variant);
+    }
 `);
 
 const Input: React.FunctionComponent<InputProps & {as?: "input" | "textarea"; cursor?: Cursor}> = props => {
@@ -179,6 +215,13 @@ const InputLabelClass = injectStyle("input-label", k => `
         border-bottom-left-radius: 0;
         border-left: 0;
         margin-left: 0;
+    }
+
+    :where(html.m3) ${k} {
+        border-radius: var(--m3-shape-extra-small);
+        border-color: var(--m3-on-surface-variant);
+        background-color: var(--m3-surface);
+        color: var(--m3-on-surface);
     }
 `);
 

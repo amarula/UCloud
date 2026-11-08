@@ -1,5 +1,6 @@
 import {isLightThemeStored, setSiteTheme, toggleCssColors} from "@/UtilityFunctions";
 import {useEffect, useState} from "react";
+import {applyM3Flag} from "./m3";
 
 export const appColors: HexColor[][] = [
     // ["#0096ff", "#043eff"], // blue
@@ -114,6 +115,7 @@ export function selectHoverColor(inputColor: string | ThemeColor): string | Them
 
 const isLight = isLightThemeStored();
 toggleCssColors(isLight);
+applyM3Flag();
 
 export function toggleTheme(): void {
     const isLight = isLightThemeStored();

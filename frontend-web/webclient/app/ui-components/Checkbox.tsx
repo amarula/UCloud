@@ -51,6 +51,25 @@ const CheckboxClass = injectStyle("checkbox", k => `
         opacity: 0;
         position: absolute;
     }
+
+    :where(html.m3) ${k} {
+        color: var(--m3-on-surface-variant);
+    }
+
+    :where(html.m3) ${k} > input:checked ~ svg[data-name="checked"] {
+        color: var(--m3-primary);
+    }
+
+    :where(html.m3) ${k}[data-disabled="true"],
+    :where(html.m3) ${k}[data-disabled="true"] > input:checked ~ svg[data-name="checked"] {
+        color: color-mix(in srgb, var(--m3-on-surface) 38%, transparent);
+    }
+
+    :where(html.m3) ${k} > input:focus-visible ~ svg {
+        outline: var(--m3-focus-ring);
+        outline-offset: var(--m3-focus-ring-offset);
+        border-radius: var(--m3-shape-extra-small);
+    }
 `);
 
 Checkbox.displayName = "Checkbox";

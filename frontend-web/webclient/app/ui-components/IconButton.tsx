@@ -18,7 +18,7 @@ const style = injectStyle("vm-icon-button", k => `
         cursor: pointer;
         text-decoration: none;
         transition: background-color 120ms ease, opacity 120ms ease;
-        --icon-button-hover: var(--rowActive);
+        --icon-button-hover: var(--m3-icon-button-hover, var(--rowActive));
     }
 
     ${k}:hover {
@@ -38,6 +38,20 @@ const style = injectStyle("vm-icon-button", k => `
     ${k}:disabled {
         cursor: default;
         opacity: 0.5;
+    }
+
+    :where(html.m3) ${k} {
+        color: var(--m3-on-surface-variant);
+    }
+
+    :where(html.m3) ${k}:active {
+        background: var(--icon-button-hover);
+        box-shadow: inset 0 0 0 1000px var(--m3-state-pressed);
+    }
+
+    :where(html.m3) ${k}:focus-visible {
+        outline: var(--m3-focus-ring);
+        outline-offset: var(--m3-focus-ring-offset);
     }
 `);
 

@@ -130,6 +130,58 @@ export const ButtonClass = injectStyle("button", k => `
     ${k} svg:last-child {
         margin-right: 0;
     }
+
+    :where(html.m3) ${k},
+    :where(html.m3) ${k}[data-size=standard],
+    :where(html.m3) ${k}[data-size=small],
+    :where(html.m3) ${k}[data-size=large],
+    :where(html.m3) ${k}[data-size=extra-small] {
+        border-radius: var(--m3-shape-full);
+    }
+
+    /* NOTE: M3 uses fully rounded buttons. Re-assert the attached/square variants after the size rules. */
+    :where(html.m3) ${k}[data-square=true] {
+        border-radius: 0;
+    }
+
+    :where(html.m3) ${k}[data-attached-right=true] {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    :where(html.m3) ${k}[data-attached-left=true] {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    :where(html.m3) ${k} {
+        background-color: var(--bgColor, var(--m3-primary));
+        color: var(--m3-on-primary);
+    }
+
+    :where(html.m3) ${k}:hover {
+        background: var(--bgColor, var(--m3-primary));
+        box-shadow: inset 0 0 0 1000px var(--m3-state-hover);
+    }
+
+    :where(html.m3) ${k}:active {
+        background: var(--bgColor, var(--m3-primary));
+        box-shadow: inset 0 0 0 1000px var(--m3-state-pressed);
+    }
+
+    :where(html.m3) ${k}:disabled {
+        opacity: 0.38;
+    }
+
+    :where(html.m3) ${k}:disabled:hover {
+        background: var(--bgColor, var(--m3-primary));
+        box-shadow: none;
+    }
+
+    :where(html.m3) ${k}:focus-visible {
+        outline: var(--m3-focus-ring);
+        outline-offset: var(--m3-focus-ring-offset);
+    }
 `);
 
 const standardButtonSizes: {height: number; name: string;}[] = [

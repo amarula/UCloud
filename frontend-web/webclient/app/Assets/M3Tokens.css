@@ -1,0 +1,240 @@
+/*
+ * Material Design 3 tokens.
+ *
+ * Everything in this file is inert unless the `m3` class is present on <html>. The base role values are
+ * identical to the existing semantic colors so that legacy variables can alias them without changing the
+ * current appearance. M3-specific values are introduced under html.light.m3 / html.dark.m3 when a phase
+ * intentionally changes them.
+ */
+
+/* Color roles (base values, shared with the legacy theme) */
+html.light {
+    --m3-primary: var(--blue-60);
+    --m3-on-primary: #ffffff;
+    --m3-primary-container: var(--blue-10);
+    --m3-on-primary-container: var(--blue-90);
+
+    --m3-secondary: var(--gray-10);
+    --m3-on-secondary: #000000;
+    --m3-secondary-container: var(--gray-20);
+    --m3-on-secondary-container: #212529;
+
+    --m3-tertiary: var(--purple-60);
+    --m3-on-tertiary: #ffffff;
+    --m3-tertiary-container: var(--purple-10);
+    --m3-on-tertiary-container: var(--purple-90);
+
+    --m3-error: var(--red-60);
+    --m3-on-error: #ffffff;
+    --m3-error-container: var(--red-10);
+    --m3-on-error-container: var(--red-90);
+
+    --m3-surface: #ffffff;
+    --m3-on-surface: #212529;
+    --m3-surface-variant: var(--gray-5);
+    --m3-on-surface-variant: #646669;
+    --m3-surface-container-lowest: #ffffff;
+    --m3-surface-container-low: #ffffff;
+    --m3-surface-container: var(--gray-5);
+    --m3-surface-container-high: var(--gray-10);
+    --m3-surface-container-highest: #e4e7ea;
+
+    --m3-outline: var(--gray-50);
+    --m3-outline-variant: var(--gray-20);
+
+    --m3-inverse-surface: var(--gray-90);
+    --m3-on-inverse-surface: #ffffff;
+    --m3-inverse-primary: var(--blue-30);
+
+    --m3-scrim: #000000;
+    --m3-shadow: #000000;
+}
+
+html.dark {
+    --m3-primary: var(--blue-80);
+    --m3-on-primary: #ffffff;
+    --m3-primary-container: var(--blue-90);
+    --m3-on-primary-container: var(--blue-20);
+
+    --m3-secondary: var(--gray-30);
+    --m3-on-secondary: #000000;
+    --m3-secondary-container: var(--gray-80);
+    --m3-on-secondary-container: var(--gray-10);
+
+    --m3-tertiary: var(--purple-40);
+    --m3-on-tertiary: #000000;
+    --m3-tertiary-container: var(--purple-90);
+    --m3-on-tertiary-container: var(--purple-10);
+
+    --m3-error: var(--red-60);
+    --m3-on-error: #ffffff;
+    --m3-error-container: var(--red-90);
+    --m3-on-error-container: var(--red-10);
+
+    --m3-surface: var(--gray-100);
+    --m3-on-surface: #ffffff;
+    --m3-surface-variant: var(--gray-90);
+    --m3-on-surface-variant: #bcbebf;
+    --m3-surface-container-lowest: var(--gray-100);
+    --m3-surface-container-low: var(--gray-90);
+    --m3-surface-container: #2f3742;
+    --m3-surface-container-high: var(--gray-80);
+    --m3-surface-container-highest: var(--gray-70);
+
+    --m3-outline: var(--gray-50);
+    --m3-outline-variant: var(--gray-80);
+
+    --m3-inverse-surface: #ffffff;
+    --m3-on-inverse-surface: #212529;
+    --m3-inverse-primary: var(--blue-60);
+
+    --m3-scrim: #000000;
+    --m3-shadow: #000000;
+}
+
+/* M3 state layers. Role value overrides are added to these blocks when the palette is tuned. */
+html.light.m3 {
+    --m3-state-hover: color-mix(in srgb, var(--m3-on-surface) 8%, transparent);
+    --m3-state-focus: color-mix(in srgb, var(--m3-on-surface) 10%, transparent);
+    --m3-state-pressed: color-mix(in srgb, var(--m3-on-surface) 10%, transparent);
+    --m3-state-drag: color-mix(in srgb, var(--m3-on-surface) 16%, transparent);
+    /* NOTE: on-primary at 8% over the seed drops contrast to 4.27:1. Using the scrim keeps it above 4.5:1. */
+    --m3-state-hover-filled: color-mix(in srgb, var(--m3-shadow) 8%, var(--m3-primary));
+    --m3-state-pressed-filled: color-mix(in srgb, var(--m3-shadow) 10%, var(--m3-primary));
+}
+
+html.dark.m3 {
+    --m3-state-hover: color-mix(in srgb, var(--m3-on-surface) 8%, transparent);
+    --m3-state-focus: color-mix(in srgb, var(--m3-on-surface) 10%, transparent);
+    --m3-state-pressed: color-mix(in srgb, var(--m3-on-surface) 10%, transparent);
+    --m3-state-drag: color-mix(in srgb, var(--m3-on-surface) 16%, transparent);
+    --m3-state-hover-filled: color-mix(in srgb, var(--m3-on-primary) 8%, var(--m3-primary));
+    --m3-state-pressed-filled: color-mix(in srgb, var(--m3-on-primary) 10%, var(--m3-primary));
+}
+
+/* Shape, elevation, state and typescale (theme-independent) */
+html.m3 {
+    --m3-shape-none: 0px;
+    --m3-shape-extra-small: 4px;
+    --m3-shape-small: 8px;
+    --m3-shape-medium: 12px;
+    --m3-shape-large: 16px;
+    --m3-shape-extra-large: 28px;
+    --m3-shape-full: 9999px;
+
+    --m3-elevation-level0: none;
+    --m3-elevation-level1: 0 1px 2px 0 rgba(0, 0, 0, .30), 0 1px 3px 1px rgba(0, 0, 0, .15);
+    --m3-elevation-level2: 0 1px 2px 0 rgba(0, 0, 0, .30), 0 2px 6px 2px rgba(0, 0, 0, .15);
+    --m3-elevation-level3: 0 4px 8px 3px rgba(0, 0, 0, .15), 0 1px 3px 0 rgba(0, 0, 0, .30);
+    --m3-elevation-level4: 0 6px 10px 4px rgba(0, 0, 0, .15), 0 2px 3px 0 rgba(0, 0, 0, .30);
+    --m3-elevation-level5: 0 8px 12px 6px rgba(0, 0, 0, .15), 0 4px 4px 0 rgba(0, 0, 0, .30);
+
+    --m3-focus-ring: 2px solid var(--m3-primary);
+    --m3-focus-ring-offset: 2px;
+
+    --defaultShadow: var(--m3-elevation-level1);
+    --defaultCardBorder: 1px solid var(--m3-outline-variant);
+
+    --m3-state-hover-opacity: 8%;
+    --m3-state-focus-opacity: 10%;
+    --m3-state-pressed-opacity: 10%;
+    --m3-state-drag-opacity: 16%;
+
+    --m3-text-bold-weight: 600;
+
+    --m3-icon-button-hover: var(--m3-state-hover);
+    --m3-toggle-active: var(--m3-primary);
+    --m3-toggle-inactive: var(--m3-surface-container-highest);
+    --m3-toggle-thumb: var(--m3-on-primary);
+    --m3-toggle-thumb-off: var(--m3-outline);
+
+    /* Legacy tokens with an M3 equivalent. Overriding them here keeps hundreds of existing call sites in sync. */
+    --backgroundCardHover: var(--m3-surface-container);
+    --borderColorHover: var(--m3-outline);
+    --rowHover: var(--m3-state-hover);
+    --backgroundDisabled: var(--m3-surface-container);
+    --textDisabled: color-mix(in srgb, var(--m3-on-surface) 38%, transparent);
+    --errorMain: var(--m3-error);
+    --errorContrast: var(--m3-on-error);
+    --modalShadow: color-mix(in srgb, var(--m3-scrim) 32%, transparent);
+
+    --m3-typescale-display-large-size: 57px;
+    --m3-typescale-display-large-line-height: 64px;
+    --m3-typescale-display-large-weight: 400;
+    --m3-typescale-display-large-tracking: -0.25px;
+
+    --m3-typescale-display-medium-size: 45px;
+    --m3-typescale-display-medium-line-height: 52px;
+    --m3-typescale-display-medium-weight: 400;
+    --m3-typescale-display-medium-tracking: 0px;
+
+    --m3-typescale-display-small-size: 36px;
+    --m3-typescale-display-small-line-height: 44px;
+    --m3-typescale-display-small-weight: 400;
+    --m3-typescale-display-small-tracking: 0px;
+
+    --m3-typescale-headline-large-size: 32px;
+    --m3-typescale-headline-large-line-height: 40px;
+    --m3-typescale-headline-large-weight: 400;
+    --m3-typescale-headline-large-tracking: 0px;
+
+    --m3-typescale-headline-medium-size: 28px;
+    --m3-typescale-headline-medium-line-height: 36px;
+    --m3-typescale-headline-medium-weight: 400;
+    --m3-typescale-headline-medium-tracking: 0px;
+
+    --m3-typescale-headline-small-size: 24px;
+    --m3-typescale-headline-small-line-height: 32px;
+    --m3-typescale-headline-small-weight: 400;
+    --m3-typescale-headline-small-tracking: 0px;
+
+    --m3-typescale-title-large-size: 22px;
+    --m3-typescale-title-large-line-height: 28px;
+    --m3-typescale-title-large-weight: 400;
+    --m3-typescale-title-large-tracking: 0px;
+
+    --m3-typescale-title-medium-size: 16px;
+    --m3-typescale-title-medium-line-height: 24px;
+    --m3-typescale-title-medium-weight: 500;
+    --m3-typescale-title-medium-tracking: 0.15px;
+
+    --m3-typescale-title-small-size: 14px;
+    --m3-typescale-title-small-line-height: 20px;
+    --m3-typescale-title-small-weight: 500;
+    --m3-typescale-title-small-tracking: 0.1px;
+
+    --m3-typescale-body-large-size: 16px;
+    --m3-typescale-body-large-line-height: 24px;
+    --m3-typescale-body-large-weight: 400;
+    --m3-typescale-body-large-tracking: 0.5px;
+
+    --m3-typescale-body-medium-size: 14px;
+    --m3-typescale-body-medium-line-height: 20px;
+    --m3-typescale-body-medium-weight: 400;
+    --m3-typescale-body-medium-tracking: 0.25px;
+
+    --m3-typescale-body-small-size: 12px;
+    --m3-typescale-body-small-line-height: 16px;
+    --m3-typescale-body-small-weight: 400;
+    --m3-typescale-body-small-tracking: 0.4px;
+
+    --m3-typescale-label-large-size: 14px;
+    --m3-typescale-label-large-line-height: 20px;
+    --m3-typescale-label-large-weight: 500;
+    --m3-typescale-label-large-tracking: 0.1px;
+
+    --m3-typescale-label-medium-size: 12px;
+    --m3-typescale-label-medium-line-height: 16px;
+    --m3-typescale-label-medium-weight: 500;
+    --m3-typescale-label-medium-tracking: 0.5px;
+
+    --m3-typescale-label-small-size: 11px;
+    --m3-typescale-label-small-line-height: 16px;
+    --m3-typescale-label-small-weight: 500;
+    --m3-typescale-label-small-tracking: 0.5px;
+}
+
+/* Global M3 rules for elements styled outside of injectStyle */
+html.m3 div.ReactModal__Content.ReactModal__Content--after-open {
+    background-color: var(--m3-surface-container-high);
+}

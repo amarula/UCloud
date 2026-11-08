@@ -1,9 +1,12 @@
 import * as React from "react";
 
 import {Box, Flex, Heading} from "@/ui-components";
+import {isM3Enabled} from "@/ui-components/m3";
 
 export const CUSTOM_THEME_COLOR_KEY = "custom-theme-color-key";
 export function findCustomThemeColorOnLaunch() {
+    // NOTE: The M3 theme derives multiple roles from --m3-primary. An inline --primaryMain would bypass them.
+    if (isM3Enabled()) return;
     const root = document.querySelector(":root")!;
     const color = localStorage.getItem(CUSTOM_THEME_COLOR_KEY);
     if (!color) return;
@@ -20,6 +23,7 @@ export function CustomTheming(): React.ReactNode {
     
     const setColor = React.useCallback((color: HexColor) => {
         localStorage.setItem(CUSTOM_THEME_COLOR_KEY, color);
+        if (isM3Enabled()) return;
         root["style"].setProperty("--primaryMain", color);
     }, []);
     

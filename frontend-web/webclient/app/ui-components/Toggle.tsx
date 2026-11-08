@@ -40,8 +40,8 @@ export const Toggle: React.FC<ToggleProps> = ({
     }, [disabled, onChange]);
 
     const style: React.CSSProperties = {};
-    style["--inactiveColor"] = `var(--${inactiveColor})`;
-    style["--activeColor"] = `var(--${activeColor})`;
+    style["--inactiveColor"] = `var(--m3-toggle-inactive, var(--${inactiveColor}))`;
+    style["--activeColor"] = `var(--m3-toggle-active, var(--${activeColor}))`;
     style["--circleColor"] = `var(--${circleColor})`;
     style["--scale"] = height / DEFAULT_TOGGLE_HEIGHT;
 
@@ -111,5 +111,26 @@ const ToggleWrapperClass = injectStyle("toggle-wrapper", k => `
     
     ${k}.color-anim-disabled > div {
         animation: unset;
+    }
+
+    :where(html.m3) ${k} {
+        border-radius: var(--m3-shape-full);
+    }
+
+    :where(html.m3) ${k}:focus-visible {
+        outline: var(--m3-focus-ring);
+        outline-offset: var(--m3-focus-ring-offset);
+    }
+
+    :where(html.m3) ${k}.disabled {
+        opacity: 0.38;
+    }
+
+    :where(html.m3) ${k} > div {
+        background-color: var(--m3-toggle-thumb-off, var(--circleColor));
+    }
+
+    :where(html.m3) ${k}[data-is-active="true"] > div {
+        background-color: var(--m3-toggle-thumb, var(--circleColor));
     }
 `);

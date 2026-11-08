@@ -74,3 +74,27 @@ If just a classname is needed without any rules, see `makeClassName` function.
 ## Baseline for features
 
 As the CSS standard is continuously updated, some features might be supported in one browser, and not another. Any CSS property used must be supported in Chrome, Safari, and Firefox. It should have a baseline of "Widely available" for at least 3 years.
+
+## Material Design 3 theme
+
+An opt-in Material Design 3 theme is available. It is disabled by default and is enabled with `?m3=1` or
+`__ucloudM3.enable()` in the browser console (persisted in `localStorage["m3-enabled"]`).
+
+The tokens are defined in [`app/Assets/M3Tokens.css`](https://github.com/SDU-eScience/UCloud/blob/master/frontend-web/webclient/app/Assets/M3Tokens.css)
+and are scoped behind the `m3` class on `<html>`. Component-specific M3 rules must be added to the component's
+`injectStyle` block and scoped with `:where(html.m3)`, because class names are generated at runtime. Use
+`html.dark.m3` when overriding a rule that is specific to the dark theme:
+
+```typescript
+const NameOfClass = injectStyle("class-name", cl => `
+    // ...existing rules...
+
+    :where(html.m3) ${cl} {
+        border-radius: var(--m3-shape-medium);
+        background-color: var(--m3-surface-container-low);
+    }
+`);
+```
+
+Prefer the `--m3-*` color roles, typescale, shape and elevation tokens over hard-coded values. With the flag off the
+appearance must remain identical to the current theme.

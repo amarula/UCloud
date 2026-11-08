@@ -43,7 +43,11 @@ export const TableClass = injectStyle("table", k => `
     html.dark {
         --tableBackground: #282c34;
     }
-    
+
+    html.m3 {
+        --tableBackground: var(--m3-surface-container);
+    }
+
     ${k}.presentation {
         border: 1px solid var(--borderColor);
         border-radius: 8px;
@@ -112,6 +116,36 @@ export const TableClass = injectStyle("table", k => `
     
     ${k}.presentation tr p:last-child {
         margin-bottom: 0;
+    }
+
+    :where(html.m3) ${k} tr {
+        border-top-color: var(--m3-outline-variant);
+    }
+
+    :where(html.m3) ${k} tr[data-highlight="true"]:hover,
+    :where(html.m3) ${k}[data-highlighted="true"] {
+        background-color: var(--m3-primary-container);
+    }
+
+    :where(html.m3) ${k}.presentation {
+        border-radius: var(--m3-shape-medium);
+        border-color: var(--m3-outline-variant);
+    }
+
+    :where(html.m3) ${k}.presentation tr,
+    :where(html.m3) ${k}.presentation th,
+    :where(html.m3) ${k}.presentation td {
+        border-color: var(--m3-outline-variant);
+    }
+
+    :where(html.m3) ${k}.presentation thead tr:first-child > td:first-child,
+    :where(html.m3) ${k}.presentation thead tr:first-child > th:first-child {
+        border-top-left-radius: var(--m3-shape-medium);
+    }
+
+    :where(html.m3) ${k}.presentation thead tr:first-child > td:last-child,
+    :where(html.m3) ${k}.presentation thead tr:first-child > th:last-child {
+        border-top-right-radius: var(--m3-shape-medium);
     }
 `);
 

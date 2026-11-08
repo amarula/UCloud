@@ -59,7 +59,24 @@ const ContainerClass = injectStyle("tabbed-card", k => `
     ${k} [data-tab-list] > div:not(:only-child)[data-active=true] {
         border-bottom: 2px solid var(--secondaryDark);
     }
-    
+
+    :where(html.m3) ${k} nav {
+        border-bottom-color: var(--m3-outline-variant);
+    }
+
+    :where(html.m3) ${k} [data-tab-list] > div {
+        font-size: var(--m3-typescale-label-large-size);
+        font-weight: var(--m3-typescale-label-large-weight);
+        letter-spacing: var(--m3-typescale-label-large-tracking);
+    }
+
+    :where(html.m3) ${k} [data-tab-list] > div:not(:only-child):hover {
+        border-bottom-color: var(--m3-outline);
+    }
+
+    :where(html.m3) ${k} [data-tab-list] > div:not(:only-child)[data-active=true] {
+        border-bottom-color: var(--m3-primary);
+    }
 `);
 
 const TabClass = makeClassName("tabbed-card-tab");

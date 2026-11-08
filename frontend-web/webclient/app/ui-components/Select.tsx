@@ -68,6 +68,38 @@ const SelectClass = injectStyle("select", k => `
         pointer-events: none;
         margin-left: -25px;
     }
+
+    :where(html.m3) ${k} {
+        border-radius: var(--m3-shape-extra-small);
+        border-color: var(--m3-on-surface-variant);
+        background-color: var(--m3-surface);
+        color: var(--m3-on-surface);
+        box-shadow: none;
+    }
+
+    :where(html.m3) ${k}:hover {
+        border-color: var(--m3-on-surface);
+    }
+
+    :where(html.m3) ${k}:focus {
+        border-color: var(--m3-primary);
+        box-shadow: 0 0 0 1px var(--m3-primary);
+    }
+
+    :where(html.m3) ${k}[data-error="true"],
+    :where(html.m3) ${k}:invalid:not(:placeholder-shown) {
+        border-color: var(--m3-error);
+    }
+
+    :where(html.m3) ${k}:disabled {
+        background: var(--m3-surface-container);
+        color: color-mix(in srgb, var(--m3-on-surface) 38%, transparent);
+        border-color: var(--m3-outline-variant);
+    }
+
+    :where(html.m3) ${k} + .${IconClass} {
+        color: var(--m3-on-surface-variant);
+    }
 `);
 
 const Select: React.FunctionComponent<SelectProps & BoxProps> = props => {

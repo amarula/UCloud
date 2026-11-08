@@ -219,6 +219,31 @@ const Style = injectStyle("notification", k => `
         top: 44px;
     }
 
+    :where(html.m3) ${k} > .${CardClass} {
+        border-radius: var(--m3-shape-extra-small);
+        box-shadow: var(--m3-elevation-level3);
+    }
+
+    :where(html.m3) ${k} .notification-inner h3 {
+        font-size: var(--m3-typescale-title-small-size);
+        line-height: var(--m3-typescale-title-small-line-height);
+        font-weight: var(--m3-typescale-title-small-weight);
+    }
+
+    :where(html.m3) ${k} .notification-inner .notification-body {
+        font-size: var(--m3-typescale-body-small-size);
+        line-height: var(--m3-typescale-body-small-line-height);
+    }
+
+    :where(html.m3) ${k} .notification-inner a,
+    :where(html.m3) ${k} .notification-inner .snooze {
+        color: var(--m3-primary);
+    }
+
+    :where(html.m3) ${k} .notification-inner .time {
+        color: var(--m3-on-surface-variant);
+    }
+
     @media (max-width: 500px) {
         ${k} {
             width: calc(100vw - 32px);

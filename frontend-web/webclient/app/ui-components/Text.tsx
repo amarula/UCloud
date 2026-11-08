@@ -18,12 +18,25 @@ export interface TextProps extends BoxProps, FontWeightProps {
     color?: string | ThemeColor;
 }
 
-export const TextClass = injectStyle("text", () => ``);
+export const TextClass = injectStyle("text", k => `
+    :where(html.m3) ${k} {
+        font-family: var(--sansSerif);
+        font-size: var(--m3-typescale-body-medium-size);
+        /* NOTE: A relative line-height keeps call sites which override fontSize proportional. */
+        line-height: 1.4286;
+        font-weight: var(--m3-typescale-body-medium-weight);
+        letter-spacing: var(--m3-typescale-body-medium-tracking);
+    }
+`);
 
 function extractCss(props: TextProps): CSSProperties {
-    const style = {...unbox(props), ...(props.style ?? {})};
+    const explicitStyle = props.style ?? {};
+    const style = {...unbox(props), ...explicitStyle};
     if (props.selectable === false) style.userSelect = "none";
     if (props.caps === true) style.textTransform = "uppercase";
+    if (props.bold === true && explicitStyle.fontWeight === undefined) {
+        style.fontWeight = "var(--m3-text-bold-weight, inherit)";
+    }
     if (props.regular === true) style.fontWeight = "normal";
     if (props.italic === true) style.fontStyle = "italic";
     if (props.align !== undefined) style.textAlign = props.align;

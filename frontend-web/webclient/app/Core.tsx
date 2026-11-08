@@ -6,6 +6,7 @@ import {BrowserRouter} from "react-router-dom";
 
 import "@/Assets/Colors.css";
 import "@/Assets/GlobalStyle.css";
+import "@/Assets/M3Tokens.css";
 
 import App from "@/Applications/Studio/Applications";
 import ApplicationsOverview from "./Applications/Category";

@@ -45,6 +45,16 @@ const AnchoredTooltipContent = injectStyle("anchored-tooltip-content", k => `
     ${k} > * {
         text-align: left;
     }
+
+    :where(html.m3) ${k} {
+        border-radius: var(--m3-shape-extra-small);
+        padding: 4px 8px;
+        background: var(--m3-inverse-surface);
+        color: var(--m3-on-inverse-surface);
+        font-size: var(--m3-typescale-body-small-size);
+        line-height: var(--m3-typescale-body-small-line-height);
+        letter-spacing: var(--m3-typescale-body-small-tracking);
+    }
 `);
 
 const AnchoredTooltipVisible = injectStyleSimple("anchored-tooltip-visible", `

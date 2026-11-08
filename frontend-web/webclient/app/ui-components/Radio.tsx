@@ -52,6 +52,28 @@ const RadioClass = injectStyle("radio", k => `
     ${k} svg {
         vertical-align: middle;
     }
+
+    :where(html.m3) ${k} {
+        color: var(--m3-on-surface-variant);
+    }
+
+    :where(html.m3) ${k}[data-checked="true"]:hover {
+        color: var(--m3-primary);
+    }
+
+    :where(html.m3) ${k} input:checked ~ svg {
+        color: var(--m3-primary);
+    }
+
+    :where(html.m3) ${k} input:disabled ~ svg {
+        color: color-mix(in srgb, var(--m3-on-surface) 38%, transparent);
+    }
+
+    :where(html.m3) ${k} input:focus-visible ~ svg {
+        outline: var(--m3-focus-ring);
+        outline-offset: var(--m3-focus-ring-offset);
+        border-radius: 50%;
+    }
 `);
 
 export default Radio;

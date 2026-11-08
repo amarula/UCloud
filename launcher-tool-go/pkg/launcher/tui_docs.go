@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"github.com/charmbracelet/glamour"
 	"github.com/charmbracelet/glamour/styles"
+	"github.com/charmbracelet/lipgloss"
 	"sync"
 	"ucloud.dk/shared/pkg/util"
 )
@@ -100,10 +101,14 @@ func DocumentationStartRenderer() {
 	go func() {
 		defer documentationLongWg.Done()
 
-		s := *styles.DefaultStyles[styles.DraculaStyle]
+		style := styles.DraculaStyle
+		if !lipgloss.HasDarkBackground() {
+			style = styles.LightStyle
+		}
+
+		s := *styles.DefaultStyles[style]
 		s.Document.Margin = util.Pointer(uint(0))
 		s.Paragraph.Margin = util.Pointer(uint(0))
-		s.Text.Color = util.Pointer(string(normal))
 
 		r, _ := glamour.NewTermRenderer(
 			glamour.WithStyles(s),

@@ -83,6 +83,11 @@ func ServiceGateway() {
 		Hostname: "gateway",
 		Restart:  "always",
 		Ports:    []string{"80:80", "443:443"},
+		// NOTE: The alias allows other containers to reach the public API without relying on external DNS.
+		// See the note about DNS-rebinding filters in RpcClientConfigure.
+		Networks: map[string]DockerComposeServiceNetwork{
+			"default": {Aliases: []string{LocalDevelopmentHost}},
+		},
 		Volumes: []string{
 			Mount(data, "/data"),
 			Mount(filepath.Join(configDir, "Caddyfile"), "/etc/caddy/Caddyfile"),

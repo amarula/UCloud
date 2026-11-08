@@ -16,6 +16,12 @@ The _Core2_ code-base is split into a package per deployment and favors a flat p
 
 ## Troubleshooting
 
+If the launcher reports that UCloud is not running, or gives up waiting for the core server, even though the
+containers are healthy, your system may be unable to resolve `ucloud.localhost.direct`. Some VPN clients and
+endpoint security products strip DNS answers which point to `127.0.0.1` (DNS-rebinding protection). The launcher
+connects to `127.0.0.1` directly and keeps working, but a browser does not. Add the name to your hosts file or
+enable Secure DNS (DNS-over-HTTPS) in your browser. See the launcher documentation for the exact hostnames.
+
 You can use the API server using the following:
 
 - **URL:** https://ucloud.localhost.direct/

@@ -16,7 +16,7 @@
 import * as React from "react";
 import {useState} from "react";
 import {useRef} from "react";
-import {Box, Button, Input, Label, Select, Text, TextArea} from "@/ui-components";
+import {Box, Button, Input, Label, PortInput, Select, Text, TextArea} from "@/ui-components";
 import {IconButton} from "@/ui-components/IconButton";
 import Icon, {IconName} from "@/ui-components/Icon";
 import {TooltipV2} from "@/ui-components/Tooltip";
@@ -568,13 +568,12 @@ function WebControl(props: {
                 <>
                     <Label className="panel-field">
                         <span className="panel-field-label">Port</span>
-                        <Input
+                        <PortInput
                             className={PanelInputClass}
-                            type="number"
                             min={1}
                             max={65535}
-                            value={web.port ?? ""}
-                            onChange={e => props.onUpdate({enabled, port: e.target.value === "" ? null : parseInt(e.target.value, 10)})}
+                            value={web.port ?? null}
+                            onChange={port => props.onUpdate({enabled, port})}
                             placeholder="8080"
                             error={portError !== null}
                             errorId="creator-web-port-error"
@@ -606,13 +605,12 @@ function VncControl(props: {
                 <>
                     <Label className="panel-field">
                         <span className="panel-field-label">Port</span>
-                        <Input
+                        <PortInput
                             className={PanelInputClass}
-                            type="number"
                             min={1}
                             max={65535}
-                            value={vnc.port ?? ""}
-                            onChange={e => props.onUpdate({...vnc, port: e.target.value === "" ? null : parseInt(e.target.value, 10)})}
+                            value={vnc.port ?? null}
+                            onChange={port => props.onUpdate({...vnc, port})}
                             placeholder="5900"
                             error={portError !== null}
                             errorId="creator-vnc-port-error"

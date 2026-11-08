@@ -53,7 +53,7 @@ function Save(): React.ReactNode {
                             id: provider.data?.specification.id ?? fields.ID,
                             domain: fields.DOMAIN,
                             https: fields.HTTPS,
-                            port: isNaN(fields.PORT) ? undefined : fields.PORT,
+                            port: fields.PORT == null || Number.isNaN(fields.PORT) ? undefined : fields.PORT,
                             product: placeholderProduct()
                         }));
                     } else {
@@ -61,7 +61,7 @@ function Save(): React.ReactNode {
                             id: fields.ID,
                             domain: fields.DOMAIN,
                             https: fields.HTTPS,
-                            port: isNaN(fields.PORT) ? undefined : fields.PORT,
+                            port: fields.PORT == null || Number.isNaN(fields.PORT) ? undefined : fields.PORT,
                             product: placeholderProduct()
                         }));
                     }
@@ -97,12 +97,9 @@ function Save(): React.ReactNode {
                         styling={{width: "80%"}}
                         defaultValue={provider.data?.specification.domain}
                     />
-                    <RS.Number
+                    <RS.Port
                         id="PORT"
                         label="Port"
-                        step="1"
-                        min={1}
-                        max={(2 ** 16) - 1}
                         styling={{ml: "8px", width: "20%"}}
                         defaultValue={provider.data?.specification.port ?? ""}
                     />

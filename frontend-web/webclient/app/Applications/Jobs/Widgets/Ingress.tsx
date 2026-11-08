@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Flex, Input} from "@/ui-components";
+import {Flex, Input, PortInput} from "@/ui-components";
 import {largeModalStyle} from "@/Utilities/ModalUtilities";
 import {clearWidgetError, findElement, widgetId, WidgetProps, WidgetSetProvider, WidgetSetter, WidgetValidator} from "@/Applications/Jobs/Widgets/index";
 import {useCallback, useLayoutEffect, useState} from "react";
@@ -110,9 +110,8 @@ export const IngressParameter: React.FunctionComponent<IngressProps> = props => 
             data-field-activator
         />
         {props.bindLinkToPort ? (
-            <Input
+            <PortInput
                 id={widgetId(props.parameter) + "-port"}
-                type="number"
                 min={1}
                 max={65535}
                 style={{width: "140px"}}
@@ -122,7 +121,7 @@ export const IngressParameter: React.FunctionComponent<IngressProps> = props => 
                 error={error}
                 errorId={errorId}
                 aria-describedby={error ? errorId : undefined}
-                onInput={() => clearWidgetError(props)}
+                onChange={() => clearWidgetError(props)}
             />
         ) : null}
         <input type="hidden" id={widgetId(props.parameter)} />

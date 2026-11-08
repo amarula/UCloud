@@ -1,6 +1,6 @@
 import * as React from "react";
 import NetworkIPApi, {NetworkIP} from "@/UCloud/NetworkIPApi";
-import {Box, Button, Icon, Input, Select, Text} from "@/ui-components";
+import {Box, Button, Icon, PortInput, Select, Text} from "@/ui-components";
 import {MandatoryField, ShakingBox} from "@/UtilityComponents";
 import Table, {TableCell, TableHeader, TableHeaderCell, TableRow} from "@/ui-components/Table";
 import {useCallback, useRef, useState} from "react";
@@ -135,8 +135,8 @@ export function FirewallTable({isCreating, didChange, onAddRow, onRemoveRow, ope
                         </TableRow>
                     })}
                     <TableRow>
-                        <TableCell pr={"16px"}><Input type="number" min={1} max={65535} inputRef={portFirstRef} data-firewall-first-port /></TableCell>
-                        <TableCell pr={"16px"}><Input type="number" min={1} max={65535} inputRef={portLastRef} data-firewall-last-port /></TableCell>
+                        <TableCell pr={"16px"}><PortInput min={1} max={65535} inputRef={portFirstRef} data-firewall-first-port /></TableCell>
+                        <TableCell pr={"16px"}><PortInput min={1} max={65535} inputRef={portLastRef} data-firewall-last-port /></TableCell>
                         <TableCell pr={"16px"}>
                             <Select selectRef={protocolRef}>
                                 <option>TCP</option>

@@ -1,14 +1,14 @@
 import {callAPI} from "@/Authentication/DataHook";
 import * as React from "react";
 
-import {Button, Checkbox, Input, Label, Select, TextArea} from "@/ui-components";
+import {Button, Checkbox, Input, Label, PortInput, Select, TextArea} from "@/ui-components";
 import {InputLabel} from "@/ui-components/Input";
 import {errorMessageOrDefault, stopPropagation, stopPropagationAndPreventDefault} from "@/UtilityFunctions";
 import {useLayoutEffect, useState} from "react";
 import {BoxProps} from "@/ui-components/Types";
 import {sendFailureNotification} from "@/Notifications";
 import {FieldError} from "@/ui-components/Field";
-import {numberRange} from "@/Validation/Validators";
+import {numberRange, port as portValidator} from "@/Validation/Validators";
 import type {Validator} from "@/Validation/Types";
 
 export interface DataType {
@@ -286,8 +286,46 @@ export default class ResourceForm<Request, Response> extends React.Component<{
         </Label>
     }
 
-    public static Select(props: SelectField): React.ReactNode {
+    public static Port(props: NumberField): React.ReactNode {
         const p = useEvaluatedProperties(React.useContext(DataContext), props);
+
+        /* Why in the world is color not allowed? */
+        const {color, ...remainingStyle} = props.styling;
+
+        const validator = React.useMemo(() => props.validator ?? portValidator(), [props.validator]);
+        const ctx = useResourceFormField({id: props.id, required: props.required as boolean, validator});
+
+        React.useEffect(() => {
+            if (p.defaultValue != null && p.defaultValue !== "") {
+                ctx.fields[props.id] = Number(p.defaultValue);
+            }
+        }, [p.defaultValue]);
+
+        const error = ctx.errors?.[props.id];
+        const errorId = `${props.id}-error`;
+        const {label, validator: _validator, styling, ...inputProps} = p as any;
+
+        return <Label {...remainingStyle}>
+            {p.label}
+            <PortInput
+                {...inputProps}
+                min={p.min ?? 1}
+                max={p.max ?? 65535}
+                defaultValue={p.defaultValue ?? ""}
+                error={error !== undefined}
+                errorId={errorId}
+                aria-describedby={error === undefined ? undefined : errorId}
+                onChange={value => {
+                    ctx.fields[props.id] = value ?? undefined;
+                    ctx.clearError?.(props.id);
+                }}
+                onBlur={() => ctx.validateField?.(props.id)}
+            />
+            {error === undefined ? null : <FieldError id={errorId}>{error}</FieldError>}
+        </Label>;
+    }
+
+    public static Select(props: SelectField): React.ReactNode {        const p = useEvaluatedProperties(React.useContext(DataContext), props);
         const ctx = useResourceFormField({
             id: props.id,
             required: props.required,

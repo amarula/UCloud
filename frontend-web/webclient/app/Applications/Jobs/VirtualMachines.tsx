@@ -1,7 +1,7 @@
 import * as React from "react";
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import * as Heading from "@/ui-components/Heading";
-import {Box, Button, Card, Divider, Flex, Icon, Input, Link} from "@/ui-components";
+import {Box, Button, Card, Divider, Flex, Icon, Input, Link, PortInput} from "@/ui-components";
 import {classConcat, injectStyle} from "@/Unstyled";
 import {dateToString} from "@/Utilities/DateUtilities";
 import {copyToClipboard, displayErrorMessageOrDefault, doNothing, shortUUID} from "@/UtilityFunctions";
@@ -1057,10 +1057,6 @@ const VmAccessResourceManagerDialog: React.FunctionComponent<{
         }
     }, [onAttach, inlineCreationLabel, inlineChoices]);
 
-    const inlineCreationOnChange = useCallback((e: React.SyntheticEvent) => {
-        setInlineCreationValue((e.target as HTMLInputElement).value);
-    }, []);
-
     const onBackToManage = useCallback(() => {
         setSelectorRefresh(undefined);
         setIsSelecting(false);
@@ -1113,13 +1109,12 @@ const VmAccessResourceManagerDialog: React.FunctionComponent<{
                             <option value="">Automatic IP</option>
                             {choices.map(ip => <option key={ip} value={ip}>{ip}</option>)}
                         </select> : <form onSubmit={onInlineCreationConfirm}>
-                            <Input
+                            <PortInput
                                 autoFocus={true}
                                 width={"150px"}
                                 placeholder={inlineCreationLabel}
-                                value={inlineCreationValue}
-                                onChange={inlineCreationOnChange}
-                                type="number"
+                                value={inlineCreationValue === "" ? null : Number(inlineCreationValue)}
+                                onChange={port => setInlineCreationValue(port == null ? "" : String(port))}
                                 min={1}
                                 max={65535}
                                 required

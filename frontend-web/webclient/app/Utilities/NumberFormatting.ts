@@ -15,8 +15,13 @@ export function removeDecimalSeparatorListener(key: string): void {
 }
 
 export function getDecimalSeparator(): DecimalSeparator {
-    const stored = localStorage.getItem(DECIMAL_SEPARATOR_STORAGE_KEY);
-    return stored === "," ? "," : ".";
+    try {
+        const stored = localStorage.getItem(DECIMAL_SEPARATOR_STORAGE_KEY);
+        return stored === "," ? "," : ".";
+    } catch {
+        // Storage can be unavailable (restricted browser contexts or non-browser environments).
+        return ".";
+    }
 }
 
 export function setDecimalSeparator(separator: DecimalSeparator): void {
@@ -94,4 +99,58 @@ export function formatPricePerMillionCredits(value: number, opts: {
         withThousandsSeparator: true,
         ...opts,
     });
+}
+
+/**
+ * Parses a number written in the given locale.
+ *
+ * Grouping separators are accepted as long as they are placed correctly (groups of three digits),
+ * which means both `1,234.5` (with `.` as the decimal separator) and `1.234,5` (with `,`) are
+ * understood. Spaces, including non-breaking spaces, are accepted as grouping separators in both
+ * locales. Returns `null` for empty or malformed input.
+ */
+export function parseNumber(
+    text: string,
+    separator: DecimalSeparator = getDecimalSeparator(),
+): number | null {
+    if (typeof text !== "string") return null;
+
+    const trimmed = text.trim().replace(/[  ]/g, " ");
+    if (trimmed === "") return null;
+
+    const sign = /^[+-]?/.exec(trimmed)![0];
+    let unsigned = trimmed.substring(sign.length).replace(/ /g, "");
+    if (unsigned === "") return null;
+
+    const thousandsSeparator = separator === "." ? "," : ".";
+
+    const decimalParts = unsigned.split(separator);
+    if (decimalParts.length > 2) return null;
+
+    let integerPart = decimalParts[0];
+    const fractionPart = decimalParts.length === 2 ? decimalParts[1] : undefined;
+
+    if (fractionPart !== undefined && fractionPart.includes(thousandsSeparator)) return null;
+    if (fractionPart !== undefined && !/^\d*$/.test(fractionPart)) return null;
+
+    if (integerPart.includes(thousandsSeparator)) {
+        const groups = integerPart.split(thousandsSeparator);
+        if (!/^\d{1,3}$/.test(groups[0])) return null;
+        for (let i = 1; i < groups.length; i++) {
+            if (!/^\d{3}$/.test(groups[i])) return null;
+        }
+        integerPart = groups.join("");
+    }
+    if (integerPart !== "" && !/^\d+$/.test(integerPart)) return null;
+
+    if (integerPart === "" && (fractionPart === undefined || fractionPart === "")) return null;
+
+    const normalized = `${sign}${integerPart || "0"}${fractionPart ? `.${fractionPart}` : ""}`;
+    const value = Number(normalized);
+    return Number.isFinite(value) ? value : null;
+}
+
+/** Parses a number using the decimal separator currently stored in the user's preferences. */
+export function parseLocalizedNumber(text: string): number | null {
+    return parseNumber(text, getDecimalSeparator());
 }

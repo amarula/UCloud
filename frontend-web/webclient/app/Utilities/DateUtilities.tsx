@@ -59,3 +59,30 @@ export function addMonthsToDate(d: Date, months: number): Date {
 export function getTotalDays(d: Date): number {
     return d.getTime() / 1000 / 60 / 60 / 24;
 }
+
+/**
+ * Parses a `YYYY-MM-DD` value produced by a native date input. Returns `undefined` for malformed
+ * values and impossible dates such as `2024-02-30`. When `endOfDay` is set, the timestamp points
+ * at the last millisecond of the day.
+ */
+export function dateInputToTimestamp(value: string, endOfDay = false): number | undefined {
+    const parts = value.trim().split("-").map(Number);
+    if (parts.length !== 3 || parts.some(it => !Number.isInteger(it))) return undefined;
+    const [year, month, day] = parts;
+    const timestamp = endOfDay
+        ? Date.UTC(year, month - 1, day + 1) - 1
+        : Date.UTC(year, month - 1, day);
+    const date = new Date(timestamp);
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+        return undefined;
+    }
+    return timestamp;
+}
+
+/** Formats a timestamp as the `YYYY-MM-DD` value expected by a native date input. */
+export function timestampToDateInput(timestamp: number): string {
+    const date = new Date(timestamp);
+    const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(date.getUTCDate()).padStart(2, "0");
+    return `${date.getUTCFullYear()}-${month}-${day}`;
+}

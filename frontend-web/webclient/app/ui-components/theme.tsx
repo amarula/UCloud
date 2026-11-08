@@ -33,6 +33,7 @@ export type ThemeColor =
     | "secondaryDark"
     | "secondaryContrast"
     | "secondaryContrastAlt"
+    | "secondaryContainer"
 
     | "errorMain"
     | "errorLight"

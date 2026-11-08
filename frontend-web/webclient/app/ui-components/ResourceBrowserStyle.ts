@@ -696,4 +696,11 @@ export const ShortcutClass = injectStyle("shortcut", k => `
         --shortcutBackground: var(--backgroundDefault);
         --shortcutBorderColor: var(--gray-60);
     }
+
+    :where(html.m3) ${k} {
+        color: var(--m3-on-surface-variant);
+        background-color: var(--m3-surface-container-high);
+        border: 1px solid var(--m3-outline-variant);
+        mix-blend-mode: normal;
+    }
 `);

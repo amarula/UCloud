@@ -4,6 +4,7 @@ import {IconName} from "@/ui-components/Icon";
 import type {ShortcutKey} from "@/ui-components/Operation";
 import {ThemeColor} from "@/ui-components/theme";
 import {ShortcutClass} from "@/ui-components/ResourceBrowserStyle";
+import {useM3Enabled} from "@/ui-components/m3";
 import {TooltipV2} from "@/ui-components/Tooltip";
 import * as Heading from "@/ui-components/Heading";
 import {injectStyle} from "@/Unstyled";
@@ -221,6 +222,14 @@ const ActionBarClass = injectStyle("action-bar", k => `
         padding-right: 0;
     }
 
+    :where(html.m3) ${k} .${ShortcutClass} {
+        background-color: color-mix(in srgb, currentColor 10%, transparent);
+        border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+        color: inherit;
+        mix-blend-mode: normal;
+        border-radius: var(--m3-shape-extra-small);
+    }
+
     ${k} > span[data-destructive-action="true"] {
         display: inline-flex;
     }
@@ -257,6 +266,17 @@ const SplitDropdownTriggerClass = injectStyle("action-split-dropdown-trigger", k
     ${k}[data-disabled="true"] {
         opacity: .25;
         cursor: not-allowed;
+    }
+
+    :where(html.m3) ${k} {
+        background: var(--m3-secondary-container);
+        color: var(--m3-on-secondary-container);
+        border-radius: 0 var(--m3-shape-full) var(--m3-shape-full) 0;
+    }
+
+    :where(html.m3) ${k}:hover {
+        background: var(--m3-secondary-container);
+        box-shadow: inset 0 0 0 1000px var(--m3-state-hover);
     }
 
     ${k}[data-disabled="true"]:hover {
@@ -791,8 +811,14 @@ function ActionBarButton<T, C>({entry, props, split = false}: {
     props: ActionBarProps<T, C>;
     split?: boolean;
 }): React.ReactNode {
+    const m3Enabled = useM3Enabled();
     const appearance = props.appearance?.(entry.action);
     const disabled = entry.enabled !== true;
+    const defaultColor: ThemeColor = entry.action.destructive
+        ? "errorMain"
+        : m3Enabled
+            ? (appearance?.primary ? "primaryMain" : "secondaryContainer")
+            : "secondaryMain";
     const content = <>
         {entry.action.icon ? <Icon
             name={entry.action.icon}
@@ -827,7 +853,7 @@ function ActionBarButton<T, C>({entry, props, split = false}: {
         </span>;
     } else {
         result = <Button
-            color={appearance?.color ?? (entry.action.destructive ? "errorMain" : "secondaryMain")}
+            color={appearance?.color ?? defaultColor}
             attachedLeft={split}
             disabled={disabled}
             data-tag={actionTag(entry.text, entry.action.tag)}

@@ -152,6 +152,7 @@ html.m3 {
 
     --m3-text-bold-weight: 600;
 
+    --secondaryContainer: var(--m3-secondary-container);
     --m3-icon-button-hover: var(--m3-state-hover);
     --m3-toggle-active: var(--m3-primary);
     --m3-toggle-inactive: var(--m3-surface-container-highest);

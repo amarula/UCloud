@@ -1,0 +1,9 @@
+{
+    "svgProps": {
+        "fill": "currentColor",
+        "aria-hidden": "true",
+        "focusable": "false"
+    },
+    "dimensions": false,
+    "typescript": true
+}

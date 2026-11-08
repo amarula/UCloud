@@ -1,20 +1,32 @@
 import fs from "fs";
 import path from "path";
 
+const args = process.argv.slice(2);
+const getArg = (name, fallback) => {
+    const withEquals = args.find(it => it.startsWith(name + "="));
+    if (withEquals !== undefined) return withEquals.slice(name.length + 1);
+
+    const i = args.indexOf(name);
+    return i === -1 ? fallback : args[i + 1];
+};
+
 const __dirname = path.resolve(path.dirname(""));
 console.log(__dirname);
-const dirname = path.join(__dirname, './app/ui-components/icons/components/')
+
+const dirname = path.resolve(__dirname, getArg("--dir", "./app/ui-components/icons/components"));
+const filename = path.resolve(__dirname, getArg("--out", "./app/ui-components/icons/index.tsx"));
+const prefix = getArg("--prefix", "");
+
 const fileNames = fs
     .readdirSync(dirname)
-    .filter(filename => /\.tsx$/.test(filename));
-//.map(filename => path.basename(filename, '.tsx'))
+    .filter(f => /\.tsx$/.test(f) && f !== "index.tsx");
 
-const filename = path.join(__dirname, './app/ui-components/icons/index.tsx')
 fs.writeFileSync(filename, "import * as React from \"react\";\n");
 
+const seen = new Set();
 for (const f of fileNames) {
-    const content = fs.readFileSync(path.join(dirname, f));
-    const text = Buffer.from(content, "base64").toString("utf-8")
+    const content = fs.readFileSync(path.join(dirname, f), "utf8");
+    const text = content
         .split("\n")
         .filter(it => it.indexOf("import ") === -1 && it.indexOf("export ") === -1)
         .map(line => {
@@ -27,22 +39,30 @@ for (const f of fileNames) {
 
             if (newLine.indexOf("const") !== -1) {
                 const words = newLine.split(" ");
-                words[1] = words[1].replace("Svg", "")
-                words[1] = words[1][0].toLowerCase() + words[1].substring(1);
+                const sourceName = words[1].replace("Svg", "");
+                const exportName = prefix
+                    ? prefix + sourceName
+                    : sourceName[0].toLowerCase() + sourceName.substring(1);
+
+                if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(exportName)) {
+                    throw new Error(`Invalid icon export "${exportName}" from ${f}`);
+                }
+                if (seen.has(exportName)) {
+                    throw new Error(`Duplicate icon export "${exportName}" from ${f}`);
+                }
+                seen.add(exportName);
+
+                words[1] = exportName;
                 return "export " + words.join(" ");
             }
 
             return newLine;
         })
-        .join("\n")
+        .join("\n");
 
     fs.appendFileSync(filename, text);
 }
 
 for (const f of fileNames) {
-    fs.rm(path.join(dirname, f), (err) => {
-        if (err != null) {
-            console.warn(err);
-        } 
-    });
+    fs.rmSync(path.join(dirname, f), {force: true});
 }

@@ -3,6 +3,10 @@
 /coverage/*
 /.vscode/settings.json
 
+# Generated icon intermediates
+/app/ui-components/icons/components/
+/app/ui-components/icons-m3/components/
+
 # Playwright
 node_modules/
 /test-results/

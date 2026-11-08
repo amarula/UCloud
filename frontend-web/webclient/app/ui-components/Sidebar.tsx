@@ -164,6 +164,14 @@ const SecondarySidebarClass = injectStyle("secondary-sidebar", k => `
         background-color: rgba(255, 255, 255, 0.25);
     }
 
+    :where(html.m3) ${k} a,
+    :where(html.m3) ${k} h3.no-link {
+        border-radius: var(--m3-shape-full);
+    }
+
+    :where(html.m3) ${k} a:hover {
+        background-color: color-mix(in srgb, #ffffff 8%, transparent);
+    }
 `);
 
 
@@ -199,6 +207,18 @@ const SidebarMenuItem = injectStyle("sidebar-item", k => `
 
     ${k} > * {
         margin: auto;
+    }
+
+    :where(html.m3) ${k} {
+        border-radius: var(--m3-shape-full);
+    }
+
+    :where(html.m3) ${k}:hover {
+        background-color: color-mix(in srgb, #ffffff 8%, transparent);
+    }
+
+    :where(html.m3) ${k}[data-active="true"] {
+        background-color: color-mix(in srgb, #ffffff 16%, transparent);
     }
 `);
 
@@ -403,6 +423,14 @@ const HoverClass = injectStyle("hover-class", k => `
 
     ${k}:hover {
         background: var(--rowHover);
+    }
+
+    :where(html.m3) ${k} {
+        border-radius: var(--m3-shape-full);
+    }
+
+    :where(html.m3) ${k}:hover {
+        background: color-mix(in srgb, #ffffff 8%, transparent);
     }
 `);
 

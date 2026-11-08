@@ -12,6 +12,9 @@ The UI will be available at `ucloud.localhost.direct` and will use the local env
 - Username: `user`
 - Password: `mypassword`
 
+If the UI is unreachable although the environment is running, your system may be filtering DNS answers for
+`*.localhost.direct`. See [Launcher troubleshooting](../launcher.md#ucloudlocalhostdirect-does-not-resolve).
+
 If using another backend is required, the frontend can be run using two commands, while in the `webclient` folder:
 
 First:

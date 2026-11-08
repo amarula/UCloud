@@ -1,9 +1,11 @@
 package launcher
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -37,12 +39,52 @@ var MenuActionRequested func()
 
 var ClusterFeatures = map[Feature]bool{}
 
+// LocalDevelopmentHost is the hostname used by the launcher to reach the local UCloud gateway. It is a
+// part of the public localhost.direct DNS zone which maps every name to 127.0.0.1.
+const LocalDevelopmentHost = "ucloud.localhost.direct"
+
+// LocalDevelopmentHostResolvesLocally reports whether the system resolver maps the local development
+// hostname to a loopback address.
+func LocalDevelopmentHostResolvesLocally() bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+
+	addresses, err := net.DefaultResolver.LookupHost(ctx, LocalDevelopmentHost)
+	if err != nil {
+		return false
+	}
+
+	for _, address := range addresses {
+		ip := net.ParseIP(address)
+		if ip != nil && ip.IsLoopback() {
+			return true
+		}
+	}
+
+	return false
+}
+
 func RpcClientConfigure(refreshToken string) {
+	// NOTE: The launcher resolves the local development hostname itself instead of relying on system DNS.
+	// Some networks and endpoint security products (e.g. FortiClient's DNS filter) treat DNS answers which
+	// point to loopback addresses as DNS-rebinding attacks and strip them. Without this, the launcher would
+	// conclude that the environment is not running even though the gateway is healthy.
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	dialer := &net.Dialer{}
+	transport.DialContext = func(ctx context.Context, network string, address string) (net.Conn, error) {
+		host, port, err := net.SplitHostPort(address)
+		if err == nil && strings.EqualFold(host, LocalDevelopmentHost) {
+			address = net.JoinHostPort("127.0.0.1", port)
+		}
+		return dialer.DialContext(ctx, network, address)
+	}
+
 	rpc.DefaultClient = &rpc.Client{
 		RefreshToken: refreshToken,
-		BasePath:     "https://ucloud.localhost.direct",
+		BasePath:     "https://" + LocalDevelopmentHost,
 		Client: &http.Client{
-			Timeout: 10 * time.Second,
+			Timeout:   10 * time.Second,
+			Transport: transport,
 		},
 	}
 }
@@ -126,6 +168,12 @@ func Launch() {
 	refreshToken := strings.TrimSpace(string(refreshTokenBytes))
 
 	RpcClientConfigure(refreshToken)
+
+	if !LocalDevelopmentHostResolvesLocally() {
+		fmt.Printf("Warning: %s does not resolve to a loopback address on this system.\n", LocalDevelopmentHost)
+		fmt.Printf("The launcher connects to 127.0.0.1 directly, but a browser may not be able to open the UI.\n")
+		fmt.Printf("Add the name to your hosts file or enable Secure DNS (DNS-over-HTTPS) in your browser.\n\n")
+	}
 
 	rpc.ClientAllowSilentAuthTokenRenewalErrors.Store(true)
 	ready := refreshToken != "" && EnvironmentIsReady()

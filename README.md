@@ -24,6 +24,12 @@ You can create a local development environment in just a few seconds using the f
 
 ![](wiki/launcher.png)
 
+> [!NOTE]
+> Some VPN clients and endpoint security products filter DNS answers for `*.localhost.direct`. The launcher works
+> around this for its own connections, but the UI may then be unreachable from a browser. See the
+> [launcher troubleshooting](provider-integration/im2/docs/src/dev/launcher.md#ucloudlocalhostdirect-does-not-resolve)
+> section for workarounds.
+
 ## Storage
 
 UCloud provides storage resources to users through a file system that supports familiar data operations. Users can read,

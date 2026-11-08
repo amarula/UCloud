@@ -30,6 +30,26 @@ You can create a local development environment in just a few seconds using the f
 > [launcher troubleshooting](provider-integration/im2/docs/src/dev/launcher.md#ucloudlocalhostdirect-does-not-resolve)
 > section for workarounds.
 
+## Accessing the web interface
+
+Once the environment is running, open:
+
+```
+https://ucloud.localhost.direct/
+```
+
+On the first start, the launcher imports the application catalog and creates an administrator account. Log in with:
+
+- **Username:** `user`
+- **Password:** `mypassword`
+
+If the credentials are rejected, the first-run installation probably did not complete. Select **Restart environment**
+from the launcher's **Management** tab (`F2`) and wait for the `Creating admin user` and `Importing applications` steps
+to succeed.
+
+Applications started through the K8s and Slurm providers open under their own subdomains of `localhost.direct` (for
+example `slurm-<job>.localhost.direct`). These names are dynamic and require a DNS resolver which supports wildcards.
+
 ## Storage
 
 UCloud provides storage resources to users through a file system that supports familiar data operations. Users can read,

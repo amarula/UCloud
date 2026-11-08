@@ -1,6 +1,7 @@
 import type {FormRule, ValidationMessage, Validator} from "./Types";
 import {DecimalSeparator, getDecimalSeparator, parseNumber} from "../Utilities/NumberFormatting";
 import {dateInputToTimestamp} from "../Utilities/DateUtilities";
+import {parseIpv4} from "../Utilities/IpAddress";
 
 /**
  * Dependency-free validation rules.
@@ -228,6 +229,15 @@ export function port(opts: MessageOptions = {}): Validator<unknown> {
         if (!/^\d+$/.test(text)) return message;
         const parsed = Number(text);
         return parsed >= 1 && parsed <= 65535 ? null : message;
+    };
+}
+
+/** Requires a complete dotted-decimal IPv4 address. */
+export function ipv4(opts: MessageOptions = {}): Validator<string> {
+    const message = opts.message ?? "Enter a valid IPv4 address (for example 192.168.1.1)";
+    return value => {
+        if (isEmpty(value)) return null;
+        return parseIpv4(value) === null ? message : null;
     };
 }
 

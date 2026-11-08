@@ -10,11 +10,15 @@ import {FormField} from "@/ui-components/Field";
 import Input from "@/ui-components/Input";
 import Select from "@/ui-components/Select";
 import Checkbox from "@/ui-components/Checkbox";
-import {email, minLength, numberRange, required} from "@/Validation/Validators";
+import {IpAddressInput} from "@/ui-components/IpAddressInput";
+import {PortInput} from "@/ui-components/PortInput";
+import {email, ipv4, minLength, numberRange, port as portValidator, required} from "@/Validation/Validators";
 import {useForm} from "@/Validation/useForm";
 
 interface Values {
     email: string;
+    ip: string;
+    port: number | null;
     name: string;
     count: string;
     role: string;
@@ -34,6 +38,8 @@ function ValidationHarness(): React.ReactElement {
     const form = useForm<Values>({
         initialValues: {
             email: "",
+            ip: "",
+            port: null,
             name: "",
             count: "",
             role: "",
@@ -43,6 +49,8 @@ function ValidationHarness(): React.ReactElement {
         },
         rules: {
             email: [required(), email()],
+            ip: [required(), ipv4()],
+            port: [required(), portValidator()],
             name: [required(), minLength(3)],
             count: [required(), numberRange({min: 1, max: 10, step: 2, integer: true, separator: "."})],
             role: [required({message: "Select a role"})],
@@ -57,8 +65,12 @@ function ValidationHarness(): React.ReactElement {
 
     // Registering focus targets lets validateAll() move focus to the first invalid field.
     const emailRef = React.useRef<HTMLInputElement>(null);
+    const ipRef = React.useRef<HTMLInputElement>(null);
+    const portRef = React.useRef<HTMLInputElement>(null);
     const nameRef = React.useRef<HTMLInputElement>(null);
     form.register("email", {ref: emailRef});
+    form.register("ip", {ref: ipRef});
+    form.register("port", {ref: portRef});
     form.register("name", {ref: nameRef});
 
     const emailProps = form.getFieldProps("email");
@@ -83,6 +95,24 @@ function ValidationHarness(): React.ReactElement {
                 error={form.errors.email}
             >
                 <Input type="email" inputRef={emailRef} autoComplete="email" {...emailProps} />
+            </FormField>
+
+            <FormField id="ip-field" label="IP address" required error={form.errors.ip}>
+                <IpAddressInput
+                    inputRef={ipRef}
+                    value={form.values.ip}
+                    onChange={ip => form.setValue("ip", ip)}
+                    onBlur={() => form.blur("ip")}
+                />
+            </FormField>
+
+            <FormField id="port-field" label="Port" required error={form.errors.port}>
+                <PortInput
+                    inputRef={portRef}
+                    value={form.values.port}
+                    onChange={port => form.setValue("port", port)}
+                    onBlur={() => form.blur("port")}
+                />
             </FormField>
 
             <FormField id="name-field" label="Name" required error={form.errors.name}>
@@ -131,6 +161,7 @@ function ValidationHarness(): React.ReactElement {
         </form>
 
         <p>Submitted: <output data-testid="submitted-count">{submitted}</output></p>
+        <p>Typed: <output data-testid="typed-values">{JSON.stringify({ip: form.values.ip, port: form.values.port})}</output></p>
         {form.formError === null ? null : <p role="alert" data-testid="form-error">{form.formError}</p>}
 
         <div style={{marginTop: 16}}>

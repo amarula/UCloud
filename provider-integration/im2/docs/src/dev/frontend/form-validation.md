@@ -20,6 +20,16 @@ control. `Input`, `TextArea`, `Select`, `Checkbox`, `Radio`, `Toggle` and `DateP
 `error?: boolean | string`; a string also renders an inline message. For composite controls use the
 `render` prop of `Field`.
 
+Typed inputs are available for common data types:
+
+- `IpAddressInput` binds an IP address as a string. IPv4 inserts dots automatically while typing and
+  exposes the parsed value through `onValueChange` (`IpAddress` union). `family="ipv6"` is accepted now as
+  a plain text field; the IPv6 parser/canonical formatter is a follow-up.
+- `PortInput` binds `number | null`, strips non-digits and supports ArrowUp/ArrowDown stepping.
+
+Both follow the same `value`/`onChange` contract as `Input`, so they work with `useForm`, `Field` and the
+UCX renderers.
+
 ```typescript
 const form = useForm({
     initialValues: {name: "", port: "443"},

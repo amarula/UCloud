@@ -35,6 +35,8 @@ import {addStandardDialog} from "@/UtilityComponents";
 import {SimpleRichItem, SimpleRichSelect} from "@/ui-components/RichSelect";
 import {sendInformationNotification} from "@/Notifications";
 import {ActionMenu} from "@/ui-components/Actions";
+import {FieldError} from "@/ui-components/Field";
+import {required, username as usernameValidator} from "@/Validation/Validators";
 
 export const TwoColumnLayout = injectStyle("two-column-layout", k => `
     ${k} {
@@ -418,6 +420,7 @@ const LinkInviteCard: React.FunctionComponent<{
     });
     const [isShowingInviteByUsername, setIsShowingInviteByUsername] = useState(false);
     const [username, setUsername] = useState("");
+    const [usernameError, setUsernameError] = useState<string | null>(null);
 
     function daysLeftToTimestamp(timestamp: number): number {
         return Math.ceil((timestamp - timestampUnixMs()) / 1000 / 3600 / 24);
@@ -445,7 +448,13 @@ const LinkInviteCard: React.FunctionComponent<{
 
     const handleInvite = useCallback((event: React.SyntheticEvent) => {
         event.preventDefault();
-        props.onInvite(username);
+        const message = required({message: "Enter a username"})(username) ?? usernameValidator({message: "Usernames cannot contain spaces"})(username);
+        if (message !== null) {
+            setUsernameError(message);
+            return;
+        }
+        setUsernameError(null);
+        props.onInvite(username.trim());
         setUsername("");
         requestAnimationFrame(() => {
             contentRef.current?.focus();
@@ -568,18 +577,29 @@ const LinkInviteCard: React.FunctionComponent<{
             <Flex gap={"8px"} marginBottom={"8px"} height={"35px"} alignItems={"center"}>
                 <Heading.h3>Invite by username</Heading.h3>
             </Flex>
-            <form action="#" onSubmit={handleInvite}>
+            <form action="#" onSubmit={handleInvite} noValidate>
                 <Flex maxHeight={"264px"} overflowY={"auto"} marginBottom={"62px"}>
                     <Input
                         autoFocus={true}
                         placeholder={"Add by username"}
                         value={username}
+                        error={usernameError !== null}
+                        errorId="invite-username-error"
+                        aria-describedby={usernameError !== null ? "invite-username-error" : undefined}
                         onChange={(event) => {
                             setUsername((event.target as HTMLInputElement).value);
+                            if (usernameError !== null) setUsernameError(null);
+                        }}
+                        onBlur={() => {
+                            if (username !== "") {
+                                setUsernameError(usernameValidator({message: "Usernames cannot contain spaces"})(username));
+                            }
                         }}>
                     </Input>
                     <Button ml={"8px"} disabled={username === ""}>Send</Button>
                 </Flex>
+                {usernameError === null ? null :
+                    <FieldError id="invite-username-error">{usernameError}</FieldError>}
             </form>
             <ModalBottom>
                 <Button onClick={() => setIsShowingInviteByUsername(false)}>Back</Button>

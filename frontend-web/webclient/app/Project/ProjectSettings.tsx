@@ -45,6 +45,8 @@ import {OldProjectRole, isAdminOrPI} from ".";
 import {SidebarTabId} from "@/ui-components/SidebarComponents";
 import AppRoutes from "@/Routes";
 import {sendFailureNotification, sendInformationNotification, sendSuccessNotification} from "@/Notifications";
+import {FieldError} from "@/ui-components/Field";
+import {hostname, maxLength, numberRange, required} from "@/Validation/Validators";
 
 const wayfIdpsPairs = WAYF.wayfIdps.map(it => ({value: it, content: it}));
 
@@ -206,6 +208,38 @@ interface TemplateFormProps {
     updateFormField: (idx: number, fieldName: string, value: any, projectType: string) => void;
     removeFormField: (idx: number, projectType: string) => void;
     updateFormFieldLimits: (idx: number, fieldName: string, value: any, projectType: string) => void;
+    showErrors: boolean;
+}
+
+const TEMPLATE_FIELD_NAME_PATTERN = /^[a-z][a-z0-9_]*$/;
+
+function templateFieldId(projectType: string, idx: number, key: string): string {
+    return `template-${projectType}-${idx}-${key}`;
+}
+
+function templateFieldErrors(field: Grants.FormField): Record<string, string> {
+    const errors: Record<string, string> = {};
+
+    const titleError = required({message: "Enter a title"})(field.title) ?? maxLength(100)(field.title);
+    if (titleError !== null) errors.title = titleError;
+
+    const nameError = required({message: "Enter a name"})(field.name) ??
+        (TEMPLATE_FIELD_NAME_PATTERN.test(field.name)
+            ? null
+            : "Use lower case letters, digits and '_', starting with a letter");
+    if (nameError !== null) errors.name = nameError;
+
+    if (field.rows != null && String(field.rows) !== "") {
+        const rowsError = numberRange({min: 1, max: 100, integer: true})(field.rows);
+        if (rowsError !== null) errors.rows = rowsError;
+    }
+
+    if (field.maxLength != null && String(field.maxLength) !== "") {
+        const maxLengthError = numberRange({min: 1, max: 4000, integer: true})(field.maxLength);
+        if (maxLengthError !== null) errors.maxLength = maxLengthError;
+    }
+
+    return errors;
 }
 
 interface MoveFieldControlsProps {
@@ -273,10 +307,20 @@ const TemplateForm: React.FunctionComponent<TemplateFormProps> = ({
     updateFormField,
     removeFormField,
     updateFormFieldLimits,
+    showErrors,
 }) => {
+    const [touched, setTouched] = React.useState<Record<string, boolean>>({});
+
     return <div>
         {
             settings.templates.structured[projectType].map((field: Grants.FormField, idx: number) => {
+                const fieldErrors = templateFieldErrors(field);
+                const visibleError = (key: string): string | undefined =>
+                    touched[`${idx}-${key}`] || showErrors ? fieldErrors[key] : undefined;
+                const markTouched = (key: string) =>
+                    setTouched(previous => ({...previous, [`${idx}-${key}`]: true}));
+                const errorId = (key: string) => templateFieldId(projectType, idx, key) + "-error";
+
                 return <React.Fragment key={idx}>
                     <Flex justifyContent={"end"} minHeight={"32px"}>
                         <MoveFieldControls
@@ -290,24 +334,36 @@ const TemplateForm: React.FunctionComponent<TemplateFormProps> = ({
                         <Label fontSize={12}>
                             Title
                             <Input
-                                required
+                                id={templateFieldId(projectType, idx, "title")}
                                 placeholder="Project summary"
                                 value={field.title}
+                                error={visibleError("title") !== undefined}
+                                errorId={errorId("title")}
+                                aria-describedby={visibleError("title") ? errorId("title") : undefined}
+                                onBlur={() => markTouched("title")}
                                 onChange={(e) => updateFormField(idx, 'title', e.target.value, projectType)}
                             />
+                            {visibleError("title") ?
+                                <FieldError id={errorId("title")}>{visibleError("title")}</FieldError> : null}
                         </Label>
                         <Label fontSize={12}>
                             Name
                             <Tooltip trigger={(
                                 <Input
-                                    required
+                                    id={templateFieldId(projectType, idx, "name")}
                                     placeholder="project_summary"
                                     value={field.name}
+                                    error={visibleError("name") !== undefined}
+                                    errorId={errorId("name")}
+                                    aria-describedby={visibleError("name") ? errorId("name") : undefined}
+                                    onBlur={() => markTouched("name")}
                                     onChange={(e) => updateFormField(idx, 'name', e.target.value, projectType)}
                                 />
                             )}>
                                 This identifier remains stable and is used to associate fields with grant applications.
                             </Tooltip>
+                            {visibleError("name") ?
+                                <FieldError id={errorId("name")}>{visibleError("name")}</FieldError> : null}
                         </Label>
                     </Flex>
                     <Flex gap="20px" justifyContent={"space-between"}>
@@ -325,20 +381,34 @@ const TemplateForm: React.FunctionComponent<TemplateFormProps> = ({
                             <Label width={"100%"} fontSize={12}>
                                 Row limit
                                 <Input
+                                    id={templateFieldId(projectType, idx, "rows")}
                                     value={field.rows ?? ""}
                                     placeholder="1"
                                     type="number"
+                                    error={visibleError("rows") !== undefined}
+                                    errorId={errorId("rows")}
+                                    aria-describedby={visibleError("rows") ? errorId("rows") : undefined}
+                                    onBlur={() => markTouched("rows")}
                                     onChange={(e) => updateFormFieldLimits(idx, 'rows', e.target.value, projectType)}
                                 />
+                                {visibleError("rows") ?
+                                    <FieldError id={errorId("rows")}>{visibleError("rows")}</FieldError> : null}
                             </Label>
                             <Label width={"100%"} fontSize={12}>
                                 Max length
                                 <Input
+                                    id={templateFieldId(projectType, idx, "maxLength")}
                                     value={field.maxLength ?? ""}
                                     placeholder="240"
                                     type="number"
+                                    error={visibleError("maxLength") !== undefined}
+                                    errorId={errorId("maxLength")}
+                                    aria-describedby={visibleError("maxLength") ? errorId("maxLength") : undefined}
+                                    onBlur={() => markTouched("maxLength")}
                                     onChange={(e) => updateFormFieldLimits(idx, 'maxLength', e.target.value, projectType)}
                                 />
+                                {visibleError("maxLength") ?
+                                    <FieldError id={errorId("maxLength")}>{visibleError("maxLength")}</FieldError> : null}
                             </Label>
                         </Box>
                     </Flex>
@@ -409,6 +479,7 @@ export const ProjectSettings: React.FunctionComponent = () => {
                     },
             }
     });
+    const [showTemplateErrors, setShowTemplateErrors] = useState(false);
     const description = useRef<HTMLInputElement>(null);
     useEffect(() => {
         if (!projectId) {
@@ -481,7 +552,7 @@ export const ProjectSettings: React.FunctionComponent = () => {
     }, []);
 
     const updateFormFieldLimits = useCallback((idx: number, fieldName: string, value: any, projectType: string) => {
-        let parsedValue = value === "" ? null : parseInt(value);
+        let parsedValue = value === "" ? null : parseInt(value, 10);
 
         return updateFormField(idx, fieldName, parsedValue, projectType);
     }, []);
@@ -530,6 +601,22 @@ export const ProjectSettings: React.FunctionComponent = () => {
 
     const onSave = useCallback(async (e) => {
         e.preventDefault();
+
+        const projectTypes = ["personalProject", "existingProject", "newProject"];
+        const invalidFields = projectTypes.flatMap(projectType =>
+            settings.templates.structured[projectType].flatMap((field: Grants.FormField, idx: number) =>
+                Object.keys(templateFieldErrors(field)).map(key => ({projectType, idx, key}))
+            )
+        );
+        if (invalidFields.length > 0) {
+            setShowTemplateErrors(true);
+            const first = invalidFields[0];
+            window.requestAnimationFrame(() => {
+                document.getElementById(templateFieldId(first.projectType, first.idx, first.key))?.focus();
+            });
+            return;
+        }
+        setShowTemplateErrors(false);
 
         await callAPIWithErrorHandler(
             Grants.updateRequestSettings({
@@ -607,7 +694,7 @@ export const ProjectSettings: React.FunctionComponent = () => {
                     title="Grant applications"
                     description="Configure how applicants describe their project and who can submit applications."
                 >
-                    <form onSubmit={onSave}>
+                    <form onSubmit={onSave} noValidate>
                         <Box mb={24}>
                             <UpdateProjectLogo />
                         </Box>
@@ -632,6 +719,7 @@ export const ProjectSettings: React.FunctionComponent = () => {
                                     updateFormField={updateFormField}
                                     removeFormField={removeFormField}
                                     updateFormFieldLimits={updateFormFieldLimits}
+                                    showErrors={showTemplateErrors}
                                 />
                             </TabbedCardTab>
                             <TabbedCardTab name="Existing projects" icon="heroUsers">
@@ -642,6 +730,7 @@ export const ProjectSettings: React.FunctionComponent = () => {
                                     updateFormField={updateFormField}
                                     removeFormField={removeFormField}
                                     updateFormFieldLimits={updateFormFieldLimits}
+                                    showErrors={showTemplateErrors}
                                 />
                             </TabbedCardTab>
                             <TabbedCardTab name="New projects" icon="heroUserPlus">
@@ -652,6 +741,7 @@ export const ProjectSettings: React.FunctionComponent = () => {
                                     updateFormField={updateFormField}
                                     removeFormField={removeFormField}
                                     updateFormFieldLimits={updateFormFieldLimits}
+                                    showErrors={showTemplateErrors}
                                 />
                             </TabbedCardTab>
                         </TabbedCard>
@@ -723,6 +813,7 @@ export function ChangeProjectTitle(props: ChangeProjectTitleProps): React.ReactN
     const newProjectTitle = React.useRef<HTMLInputElement>(null);
     const [, invokeCommand] = useCloudCommand();
     const [saveDisabled, setSaveDisabled] = React.useState<boolean>(true);
+    const [titleError, setTitleError] = React.useState<string | null>(null);
 
     const [canRename, setCanRename] = useCloudAPI<AllowSubProjectsRenamingResponse, AllowSubProjectsRenamingRequest>(
         {noop: true},
@@ -739,7 +830,7 @@ export function ChangeProjectTitle(props: ChangeProjectTitleProps): React.ReactN
 
     return (
         <Box flexGrow={1}>
-            <form onSubmit={async e => {
+            <form noValidate onSubmit={async e => {
                 e.preventDefault();
 
                 const titleField = newProjectTitle.current;
@@ -747,14 +838,16 @@ export function ChangeProjectTitle(props: ChangeProjectTitleProps): React.ReactN
 
                 const titleValue = titleField.value;
 
-                if (titleValue === "") {
-                    sendFailureNotification("Project name cannot be empty");
+                const validationError = required({message: "Project name cannot be empty"})(titleValue) ??
+                    (titleValue.trim() !== titleValue
+                        ? "Project name cannot start or end with whitespace."
+                        : null);
+                if (validationError !== null) {
+                    setTitleError(validationError);
+                    titleField.focus();
                     return;
                 }
-                if (titleValue.trim().length != titleValue.length) {
-                    sendFailureNotification("Project name cannot end or start with whitespace.");
-                    return;
-                }
+                setTitleError(null);
 
                 const success = await invokeCommand(ProjectAPI.renameProject(bulkRequestOf({
                     id: props.projectId,
@@ -768,22 +861,32 @@ export function ChangeProjectTitle(props: ChangeProjectTitleProps): React.ReactN
                     sendFailureNotification("Renaming of project failed");
                 }
             }}>
-                <label>Project title</label>
+                <label htmlFor="project-title">Project title</label>
                 <div>
                     <Flex gap="12px" alignItems="flex-start">
                         <Box flexGrow={1}>
                             <Input
-                                required
+                                id="project-title"
                                 width="100%"
                                 type="text"
                                 inputRef={newProjectTitle}
                                 placeholder="New project title"
                                 autoComplete="off"
+                                error={titleError !== null}
+                                errorId="project-title-error"
+                                aria-describedby={titleError !== null ? "project-title-error" : undefined}
                                 onChange={() => {
                                     setSaveDisabled(newProjectTitle.current?.value === props.projectTitle);
+                                    if (titleError !== null) setTitleError(null);
+                                }}
+                                onBlur={() => {
+                                    const value = newProjectTitle.current?.value ?? "";
+                                    if (value !== "") setTitleError(null);
                                 }}
                                 disabled={!canRename.data.allowed}
                             />
+                            {titleError === null ? null :
+                                <FieldError id="project-title-error">{titleError}</FieldError>}
                         </Box>
                         <Button type="submit" height="42px" width="160px" disabled={saveDisabled}>
                             Save project title
@@ -1069,23 +1172,33 @@ const UserCriteriaRowEditor: React.FunctionComponent<{
         props.allowWayf ? ({type: "wayf"}) : ({type: "email"})
     );
     const [selectedWayfOrg, setSelectedWayfOrg] = useState("");
+    const [domainError, setDomainError] = useState<string | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+
+    const validateDomain = useCallback((): string | null => {
+        const value = inputRef.current?.value.trim() ?? "";
+        if (value.includes("@")) {
+            return "Only the domain should be added. Example: 'sdu.dk'.";
+        }
+        return required({message: "Enter an email domain"})(value) ??
+            hostname({requireDot: true, message: "Enter a valid email domain. Example: 'sdu.dk'."})(value);
+    }, []);
+
     const onClick = useCallback((e) => {
         e.preventDefault();
         switch (type.type) {
-            case "email":
-                if (inputRef.current!.value.indexOf(".") === -1 || inputRef.current!.value.indexOf(" ") !== -1) {
-                    sendFailureNotification("This does not look like a valid email domain. Try again.");
+            case "email": {
+                const message = validateDomain();
+                if (message !== null) {
+                    setDomainError(message);
+                    inputRef.current?.focus();
                     return;
                 }
-                if (inputRef.current!.value.indexOf("@") !== -1) {
-                    sendFailureNotification("Only the domain should be added. Example: 'sdu.dk'.");
-                    return;
-                }
-
-                const domain = inputRef.current!.value;
+                setDomainError(null);
+                const domain = inputRef.current!.value.trim();
                 props.onSubmit({type: "email", domain});
                 break;
+            }
             case "anyone":
                 props.onSubmit({type: "anyone"});
                 break;
@@ -1097,7 +1210,7 @@ const UserCriteriaRowEditor: React.FunctionComponent<{
                 props.onSubmit({type: "wayf", org: selectedWayfOrg});
                 break;
         }
-    }, [props.onSubmit, type, selectedWayfOrg]);
+    }, [props.onSubmit, type, selectedWayfOrg, validateDomain]);
 
     const options: SimpleRichItem[] = [];
     if (props.allowAnyone) {
@@ -1122,7 +1235,20 @@ const UserCriteriaRowEditor: React.FunctionComponent<{
         </div>
         <div className="criteria-editor-value">
             {type.type === "anyone" ? <Text color="textSecondary">Allow anyone to apply</Text> : null}
-            {type.type !== "email" ? null : <Input inputRef={inputRef} placeholder="Email domain" />}
+            {type.type !== "email" ? null : <>
+                <Input
+                    inputRef={inputRef}
+                    placeholder="Email domain"
+                    error={domainError !== null}
+                    errorId="email-domain-error"
+                    aria-describedby={domainError !== null ? "email-domain-error" : undefined}
+                    onChange={() => {
+                        if (domainError !== null) setDomainError(null);
+                    }}
+                    onBlur={() => setDomainError(validateDomain())}
+                />
+                {domainError === null ? null : <FieldError id="email-domain-error">{domainError}</FieldError>}
+            </>}
             {type.type !== "wayf" ? null : <DataList
                 options={wayfIdpsPairs}
                 onSelect={(item) => setSelectedWayfOrg(item)}

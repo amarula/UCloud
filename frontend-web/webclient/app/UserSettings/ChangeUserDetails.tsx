@@ -20,6 +20,9 @@ import {dialogStore} from "@/Dialog/DialogStore";
 import {SelectorDialog} from "@/Products/Selector";
 import {SettingsSection} from "@/ui-components/SettingsComponents";
 import {sendFailureNotification, sendSuccessNotification} from "@/Notifications";
+import {FormField} from "@/ui-components/Field";
+import {email} from "@/Validation/Validators";
+import {useForm} from "@/Validation/useForm";
 
 interface UserDetailsState {
     placeHolderFirstNames: string;
@@ -45,13 +48,16 @@ const reducer = (state: UserDetailsState, action: UpdatePlaceholderFirstNames): 
 const RFIndex = (Math.random() * ResearchFields.filter(it => it.key[1] === ".").length) | 0
 
 export function ChangeUserDetails(): React.ReactNode {
-    const userFirstNames = useRef<HTMLInputElement>(null);
-    const userLastName = useRef<HTMLInputElement>(null);
-    const userEmail = useRef<HTMLInputElement>(null);
-
     const [commandLoading, invokeCommand] = useCloudCommand();
     const [state, dispatch] = React.useReducer(reducer, initialState, () => initialState);
     const [message, setMessage] = useState<string | null>(null);
+
+    const form = useForm({
+        initialValues: {firstNames: "", lastName: "", email: ""},
+        rules: {
+            email: [email()],
+        },
+    });
 
     const info = useCallback(async () => {
 
@@ -76,14 +82,8 @@ export function ChangeUserDetails(): React.ReactNode {
         info();
     }, []);
 
-    const onSubmit = useCallback(async (e: React.SyntheticEvent) => {
-        e.preventDefault();
-
+    const onSubmit = form.handleSubmit(async values => {
         if (commandLoading) return;
-
-        const firstNames = userFirstNames.current;
-        const lastName = userLastName.current;
-        const email = userEmail.current;
 
         const wasSuccessful = await invokeCommand({
             reloadId: Math.random(),
@@ -91,53 +91,46 @@ export function ChangeUserDetails(): React.ReactNode {
             path: "/auth/users/updateUserInfo",
             context: "",
             payload: {
-                firstNames: firstNames?.value ? firstNames.value : undefined,
-                lastName: lastName?.value ? lastName.value : undefined,
-                email: email?.value ? email.value : undefined
+                firstNames: values.firstNames.trim() ? values.firstNames.trim() : undefined,
+                lastName: values.lastName.trim() ? values.lastName.trim() : undefined,
+                email: values.email.trim() ? values.email.trim() : undefined
             }
         }) !== null;
 
         if (!wasSuccessful) {
             setMessage("Failed to update user information");
         } else {
-            setMessage("Success! Please check your email to verify the update.")
+            setMessage("Success! Please check your email to verify the update.");
         }
-    }, [commandLoading, userFirstNames.current, userLastName.current, userEmail.current]);
+    });
 
     return (
         <SettingsSection id="profile" title="User information">
-            <form onSubmit={onSubmit}>
-                <Box mt="0.5em" pt="0.5em">
-                    <Label>
-                        First names
-                        <Input
-                            inputRef={userFirstNames}
-                            type="text"
-                            placeholder={state.placeHolderFirstNames}
-                        />
-                    </Label>
-                </Box>
+            <form onSubmit={onSubmit} noValidate>
+                <FormField id="profile-first-names" label="First names" error={form.errors.firstNames}>
+                    <Input
+                        type="text"
+                        placeholder={state.placeHolderFirstNames}
+                        {...form.getFieldProps("firstNames")}
+                    />
+                </FormField>
 
-                <Box mt="0.5em" pt="0.5em">
-                    <Label>
-                        Last name
-                        <Input
-                            inputRef={userLastName}
-                            type="text"
-                            placeholder={state.placeHolderLastName}
-                        />
-                    </Label>
-                </Box>
-                <Box mt="0.5em" pt="0.5em">
-                    <Label>
-                        Email
-                        <Input
-                            inputRef={userEmail}
-                            type="email"
-                            placeholder={state.placeHolderEmail}
-                        />
-                    </Label>
-                </Box>
+                <FormField id="profile-last-name" label="Last name" error={form.errors.lastName}>
+                    <Input
+                        type="text"
+                        placeholder={state.placeHolderLastName}
+                        {...form.getFieldProps("lastName")}
+                    />
+                </FormField>
+
+                <FormField id="profile-email" label="Email" error={form.errors.email}>
+                    <Input
+                        type="email"
+                        placeholder={state.placeHolderEmail}
+                        {...form.getFieldProps("email")}
+                    />
+                </FormField>
+
                 <Button
                     mt="1em"
                     type="submit"

@@ -11,6 +11,7 @@ import googlePlay from "@/Assets/Images/google-play-badge.png";
 import appStore from "@/Assets/Images/app-store-badge.png";
 import {sendFailureNotification} from "@/Notifications";
 import {setStatusLoading} from "@/Navigation/Redux";
+import {totp} from "@/Validation/Validators";
 
 interface TwoFactorSetupProps {
     loading: boolean;
@@ -149,9 +150,15 @@ export class TwoFactorSetup extends React.Component<{setLoading: (loading: boole
                         placeholder="6-digit verification code"
                         value={this.state.verificationCode}
                         type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        maxLength={6}
+                        error={this.state.verificationCodeError}
+                        errorId="two-factor-code-error"
                         onChange={({target}) =>
                             this.setState(() => ({
-                                verificationCode: target.value
+                                verificationCode: target.value,
+                                verificationCodeError: undefined,
                             }))
                         }
                     />
@@ -183,6 +190,12 @@ export class TwoFactorSetup extends React.Component<{setLoading: (loading: boole
     }
 
     private async onVerificationSubmit(): Promise<void> {
+        const codeError = totp()(this.state.verificationCode);
+        if (codeError !== null) {
+            this.setState(() => ({verificationCodeError: codeError}));
+            return;
+        }
+
         this.props.setLoading(true);
         try {
             await Client.post("2fa/challenge", {
@@ -196,6 +209,7 @@ export class TwoFactorSetup extends React.Component<{setLoading: (loading: boole
         } catch (res: any) {
             const response = res.response;
             const why: string = response?.why ?? "Could not submit verification code. Try again later";
+            this.setState(() => ({verificationCodeError: why}));
             sendFailureNotification(why);
         } finally {
             this.props.setLoading(false);

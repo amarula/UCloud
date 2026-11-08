@@ -4,6 +4,7 @@ export interface TwoFactorSetupState {
     challengeId?: string;
     qrCode?: string;
     verificationCode: string;
+    verificationCodeError?: string;
     isConnectedToAccount?: boolean;
 }
 

@@ -1,5 +1,5 @@
 import * as Accounting from "@/Accounting";
-import {formatNumber, formatPricePerMillionCredits} from "@/Utilities/NumberFormatting";
+import {formatNumber, formatPricePerMillionCredits, parseNumber} from "@/Utilities/NumberFormatting";
 import {callAPI, callAPIWithErrorHandler} from "@/Authentication/DataHook";
 import {Client} from "@/Authentication/HttpClientInstance";
 import {UserAvatar} from "@/AvataaarLib/UserAvatar";
@@ -19,7 +19,7 @@ import AppRoutes from "@/Routes";
 import {PageV2} from "@/UCloud";
 import {classConcat, injectStyle, makeClassName} from "@/Unstyled";
 import {createRecordFromArray, deepCopy} from "@/Utilities/CollectionUtilities";
-import {dateToString} from "@/Utilities/DateUtilities";
+import {dateInputToTimestamp, dateToString, timestampToDateInput} from "@/Utilities/DateUtilities";
 import {fetchAll} from "@/Utilities/PageUtilities";
 import {useDidUnmount} from "@/Utilities/ReactUtilities";
 import {getQueryParam} from "@/Utilities/URIUtilities";
@@ -35,6 +35,8 @@ import {DocumentTypography, MarkdownDocument, SimpleMarkdown} from "@/ui-compone
 import {SidebarTabId} from "@/ui-components/SidebarComponents";
 import {TooltipV2} from "@/ui-components/Tooltip";
 import Warning from "@/ui-components/Warning";
+import {FieldError} from "@/ui-components/Field";
+import {maxLength, notBlank, required} from "@/Validation/Validators";
 import {interval, isBefore, isWithinInterval, subDays} from "date-fns";
 import {formatDistance} from "date-fns/formatDistance";
 import * as React from "react";
@@ -1510,8 +1512,9 @@ export function Editor(): React.ReactNode {
     const onResourceInput = useCallback<React.FormEventHandler>(ev => {
         const inputElem = ev.target as HTMLInputElement;
         const [provider, category, allocator] = inputElem.id.split("/");
-        let balance: number | null = parseFloat(inputElem.value);
-        if (isNaN(balance)) balance = null;
+        // Number inputs always use "."; negative and non-finite values are not valid quotas.
+        const parsed = parseNumber(inputElem.value, ".");
+        const balance = parsed !== null && parsed >= 0 ? parsed : null;
 
         dispatchEvent({
             type: "BalanceUpdated",
@@ -2377,9 +2380,27 @@ function AnswerFormView({state, form, onChange}: { state: EditorState; form: Gra
     const isClosed =
         state.stateDuringEdit &&
         overallState !== Grants.State.IN_PROGRESS;
+    const [errors, setErrors] = React.useState<Record<number, string>>({});
+
+    const validateAnswer = (answerField: Grants.AnswerFieldForm): string | null => {
+        if (!answerField.field.optional) {
+            const message = required({message: "This answer is required"})(answerField.answer) ??
+                notBlank({message: "This answer is required"})(answerField.answer);
+            if (message !== null) return message;
+        }
+        if (answerField.field.maxLength != null) {
+            const message = maxLength(answerField.field.maxLength)(answerField.answer);
+            if (message !== null) return message;
+        }
+        return null;
+    };
+
     return (
         <div className="application">
-            {form.answerFields.map((answerField, fieldIdx) => (
+            {form.answerFields.map((answerField, fieldIdx) => {
+                const fieldError = errors[fieldIdx];
+                const errorId = `grant-answer-${form.allocatorId}-${fieldIdx}-error`;
+                return (
                 <FormField
                     key={fieldIdx}
                     title={answerField.field.title}
@@ -2394,12 +2415,36 @@ function AnswerFormView({state, form, onChange}: { state: EditorState; form: Gra
                             required={!answerField.field.optional}
                             disabled={state.locked || isClosed}
                             value={answerField.answer}
-                            onChange={(e) => onChange(form.allocatorId, fieldIdx, e.target.value)}
+                            error={fieldError !== undefined}
+                            errorId={errorId}
+                            aria-describedby={fieldError === undefined ? undefined : errorId}
+                            onBlur={() => {
+                                const message = validateAnswer(answerField);
+                                setErrors(previous => {
+                                    const next = {...previous};
+                                    if (message === null) delete next[fieldIdx];
+                                    else next[fieldIdx] = message;
+                                    return next;
+                                });
+                            }}
+                            onChange={(e) => {
+                                if (errors[fieldIdx] !== undefined) {
+                                    setErrors(previous => {
+                                        const next = {...previous};
+                                        delete next[fieldIdx];
+                                        return next;
+                                    });
+                                }
+                                onChange(form.allocatorId, fieldIdx, e.target.value);
+                            }}
                         />
+                        {fieldError === undefined ? null :
+                            <FieldError id={errorId}>{fieldError}</FieldError>}
                         {answerField.field.maxLength ? <Flex justifyContent={"flex-end"}>{answerField.answer.length ?? 0} / {answerField.field.maxLength} </Flex> : <></>}
                     </Box>
                 </FormField>
-            ))}
+                );
+            })}
         </div>
     );
 }
@@ -3185,27 +3230,6 @@ function getAllocationPeriodError(period: AllocationPeriod): string | undefined 
         return "End date must be on or after the start date.";
     }
     return undefined;
-}
-
-function timestampToDateInput(timestamp: number): string {
-    const date = new Date(timestamp);
-    const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-    const day = String(date.getUTCDate()).padStart(2, "0");
-    return `${date.getUTCFullYear()}-${month}-${day}`;
-}
-
-function dateInputToTimestamp(value: string, endOfDay = false): number | undefined {
-    const parts = value.split("-").map(Number);
-    if (parts.length !== 3 || parts.some(it => !Number.isInteger(it))) return undefined;
-    const [year, month, day] = parts;
-    const timestamp = endOfDay
-        ? Date.UTC(year, month - 1, day + 1) - 1
-        : Date.UTC(year, month - 1, day);
-    const date = new Date(timestamp);
-    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
-        return undefined;
-    }
-    return timestamp;
 }
 
 function getExpirationWarning({end}: {end: number}): string | undefined {

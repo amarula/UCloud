@@ -24,6 +24,7 @@ import Routes from "@/Routes";
 import {getStoredProject} from "@/Project/ReduxState";
 import {sendFailureNotification} from "@/Notifications";
 import {KeyboardNavigation, SubmitShortcut, useSubmitShortcut} from "@/Applications/KeyboardNavigation";
+import {maxLength, required} from "@/Validation/Validators";
 
 const API_TOKEN_TITLE_KEY = "api-title";
 const API_TOKEN_DESCRIPTION_KEY = "api-description";
@@ -181,6 +182,7 @@ function Add() {
     const [activePermissions, setActivePermissions] = React.useState(new Map<string, Set<string>>());
     const [tokenStatus, setTokenStatus] = React.useState<ApiTokenStatus | null>(null);
     const [loading, setLoading] = React.useState(false);
+    const [errors, setErrors] = React.useState<{title?: string; expiration?: string; permissions?: string}>({});
 
     const mappedServiceProviders = serviceProviders.map(it => ({key: it}));
 
@@ -202,31 +204,42 @@ function Add() {
             }
         }
 
-        if (!title) {
-            titleElement.setAttribute("data-error", "true");
-            sendFailureNotification("Title is required");
-            return;
-        }
+        const titleError = required({message: "Title is required"})(title) ?? maxLength(100)(title);
 
+        let expirationError: string | null = null;
         if (date == null) {
-            sendFailureNotification("Expiration date cannot be empty");
-            return;
-        }
-
-        if (date.getTime() < new Date().getTime()) {
-            sendFailureNotification("Expiration date cannot be in the past");
-            return;
+            expirationError = "Expiration date cannot be empty";
+        } else if (date.getTime() < new Date().getTime()) {
+            expirationError = "Expiration date cannot be in the past";
         }
 
         const provider = serviceProvider === "" ? null : serviceProvider;
+        const permissionsError = provider != null && requestedPermissions.length === 0
+            ? "Select one service and at least one action"
+            : null;
+
+        if (titleError !== null || expirationError !== null || permissionsError !== null) {
+            setErrors({
+                title: titleError ?? undefined,
+                expiration: expirationError ?? undefined,
+                permissions: permissionsError ?? undefined,
+            });
+            sendFailureNotification(titleError ?? expirationError ?? permissionsError!);
+            if (titleError !== null) {
+                titleElement.focus();
+            } else if (expirationError !== null) {
+                document.getElementById("api-token-expiration")?.focus();
+            } else {
+                document.getElementById("api-token-service-provider")?.focus();
+            }
+            return;
+        }
+
+        setErrors({});
+
         const projectOverride = provider == null
             ? projectId ?? ""
             : selectedService?.context === "personal" ? "" : undefined;
-
-        if (provider != null && requestedPermissions.length === 0) {
-            sendFailureNotification("Select one service and at least one action");
-            return;
-        }
 
         setLoading(true);
         try {
@@ -235,7 +248,7 @@ function Add() {
                     title,
                     description,
                     requestedPermissions,
-                    expiresAt: date.getTime(),
+                    expiresAt: date!.getTime(),
                     provider: provider,
                     product: {
                         category: "",
@@ -300,7 +313,17 @@ function Add() {
                                 title="Title"
                                 description={"The title is shown on the overview page to identify the token."}
                                 required
-                                control={<Input id={API_TOKEN_TITLE_KEY} width="100%" placeholder="My API token" />}
+                                error={errors.title}
+                                errorId="api-token-title-error"
+                                control={<Input id={API_TOKEN_TITLE_KEY} width="100%" placeholder="My API token"
+                                    maxLength={100}
+                                    error={errors.title !== undefined}
+                                    aria-describedby={errors.title ? "api-token-title-error" : undefined}
+                                    onChange={() => {
+                                        if (errors.title !== undefined) {
+                                            setErrors(previous => ({...previous, title: undefined}));
+                                        }
+                                    }} />}
                             />
                             <FieldRow
                                 title="Description"
@@ -312,7 +335,20 @@ function Add() {
                                 title="Expiration"
                                 description="The token stops working after this date."
                                 required
-                                control={<ExpirationSelector date={date} onChange={setDate} fullWidth />}
+                                error={errors.expiration}
+                                errorId="api-token-expiration-error"
+                                control={<ExpirationSelector
+                                    date={date}
+                                    onChange={newDate => {
+                                        setDate(newDate);
+                                        if (errors.expiration !== undefined) {
+                                            setErrors(previous => ({...previous, expiration: undefined}));
+                                        }
+                                    }}
+                                    error={errors.expiration}
+                                    errorId="api-token-expiration-error"
+                                    fullWidth
+                                />}
                             />
                         </FieldGroup>
                     </Box>
@@ -326,11 +362,21 @@ function Add() {
                                 title="Service provider"
                                 description="Choose UCloud or a connected service provider."
                                 required
-                                control={<ServiceProviderSelector serviceProvider={serviceProvider}
-                                    serviceProviders={mappedServiceProviders} showLabel={false} reserveLabelSpace={false} onSelect={el => {
-                                        setServiceProvider(el.key);
-                                        setActivePermissions(new Map());
-                                    }} />}
+                                error={errors.permissions}
+                                errorId="api-token-permissions-error"
+                                control={<div id="api-token-service-provider" tabIndex={-1}>
+                                    <ServiceProviderSelector serviceProvider={serviceProvider}
+                                        serviceProviders={mappedServiceProviders} showLabel={false} reserveLabelSpace={false}
+                                        error={errors.permissions !== undefined}
+                                        errorId="api-token-permissions-error"
+                                        onSelect={el => {
+                                            setServiceProvider(el.key);
+                                            setActivePermissions(new Map());
+                                            if (errors.permissions !== undefined) {
+                                                setErrors(previous => ({...previous, permissions: undefined}));
+                                            }
+                                        }} />
+                                </div>}
                             />
                             {serviceProvider !== "" ? null :
                                 <FieldRow
@@ -372,6 +418,9 @@ function Add() {
                                                 setActivePermissions(new Map([
                                                     [p.name, firstAction == null ? new Set() : new Set([firstAction])]
                                                 ]));
+                                                if (errors.permissions !== undefined) {
+                                                    setErrors(previous => ({...previous, permissions: undefined}));
+                                                }
                                             }}
                                             elementHeight={38}
                                             chevronPlacement={{position: "absolute", bottom: "8px", right: "12px", height: "16px"}}
@@ -398,6 +447,9 @@ function Add() {
                                                 next.set(selectedService.name, selectedActions);
                                                 return next;
                                             });
+                                            if (errors.permissions !== undefined) {
+                                                setErrors(previous => ({...previous, permissions: undefined}));
+                                            }
                                         }}
                                     >
                                         <option value="yes">Yes</option>
@@ -468,6 +520,8 @@ export function ServiceProviderSelector({
     reserveLabelSpace = true,
     focusable,
     triggerAriaLabel,
+    error,
+    errorId,
     ...dataAttributes
 }: {
     onSelect: (el: {key: string, title: string}) => void;
@@ -479,6 +533,8 @@ export function ServiceProviderSelector({
     reserveLabelSpace?: boolean;
     focusable?: boolean;
     triggerAriaLabel?: string;
+    error?: boolean;
+    errorId?: string;
 } & DataAttributes) {
     const serviceProvidersWithTitles = React.useMemo(() =>
         serviceProviders.map(({ key }) => ({ key, title: getProviderTitle(key) })),
@@ -495,6 +551,8 @@ export function ServiceProviderSelector({
             keys={["key", "title"]}
             focusable={focusable}
             triggerAriaLabel={triggerAriaLabel}
+            error={error}
+            errorId={errorId}
             {...dataAttributes}
             RenderRow={renderRow}
             onSelect={onSelect}
@@ -531,7 +589,13 @@ function formatDateInput(date: Date): string {
     return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, "0")}-${date.getDate().toString().padStart(2, "0")}`;
 }
 
-function ExpirationSelector(props: {date: Date | null; onChange(d: Date): void; fullWidth?: boolean}): React.ReactNode {
+function ExpirationSelector(props: {
+    date: Date | null;
+    onChange(d: Date): void;
+    fullWidth?: boolean;
+    error?: string;
+    errorId?: string;
+}): React.ReactNode {
     const closeFn = React.useRef<() => void>(() => undefined);
 
     const onRelativeUpdated = React.useCallback((ev: React.SyntheticEvent) => {
@@ -574,7 +638,14 @@ function ExpirationSelector(props: {date: Date | null; onChange(d: Date): void; 
         fullWidth={props.fullWidth}
         contentWidth="max-content"
         trigger={
-            <div className={ApiTokenExpirationSelectorClass}>
+            <div
+                className={ApiTokenExpirationSelectorClass}
+                id="api-token-expiration"
+                tabIndex={0}
+                data-error={props.error !== undefined}
+                aria-invalid={props.error !== undefined ? true : undefined}
+                aria-describedby={props.error === undefined ? undefined : props.errorId}
+            >
                 <div>{props.date == null ? null : formatTs(props.date.getTime())}</div>
                 <Icon name="heroChevronDown" />
             </div>

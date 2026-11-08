@@ -1,43 +1,37 @@
 import {useCloudCommand} from "@/Authentication/DataHook";
 import {Client} from "@/Authentication/HttpClientInstance";
-import {useCallback, useRef, useState} from "react";
 import * as React from "react";
-import {Box, Icon, Input, Label} from "@/ui-components";
+import {Input} from "@/ui-components";
+import {FormField} from "@/ui-components/Field";
 import {SettingsActions, SettingsSection} from "@/ui-components/SettingsComponents";
+import {required} from "@/Validation/Validators";
+import {useForm} from "@/Validation/useForm";
 
-enum ChangePasswordError {
-    BAD_CURRENT,
-    REPEATED_PASSWORD_DOES_NOT_MATCH
+interface ChangePasswordValues {
+    currentPassword: string;
+    newPassword: string;
+    repeatedPassword: string;
 }
 
 export const ChangePassword: React.FunctionComponent<{setLoading: (loading: boolean) => void}> = props => {
-    const [error, setError] = useState<ChangePasswordError | null>(null);
-    const currentPassword = useRef<HTMLInputElement>(null);
-    const newPassword = useRef<HTMLInputElement>(null);
-    const repeatedPassword = useRef<HTMLInputElement>(null);
     const [commandLoading, invokeCommand] = useCloudCommand();
 
+    const form = useForm<ChangePasswordValues>({
+        initialValues: {currentPassword: "", newPassword: "", repeatedPassword: ""},
+        rules: {
+            currentPassword: [required()],
+            newPassword: [required()],
+            repeatedPassword: [required()],
+        },
+        formRule: values => values.newPassword !== "" && values.repeatedPassword !== values.newPassword
+            ? {repeatedPassword: "The passwords do not match"}
+            : null,
+    });
+
     props.setLoading(commandLoading);
-    const onSubmit = useCallback(async (e: React.SyntheticEvent) => {
-        e.preventDefault();
 
+    const onSubmit = form.handleSubmit(async values => {
         if (commandLoading) return;
-
-        const current = currentPassword.current;
-        const newPass = newPassword.current;
-        const repeated = repeatedPassword.current;
-
-        if (!current?.value || !newPass?.value || !repeated?.value) {
-            setError(ChangePasswordError.BAD_CURRENT);
-            return;
-        }
-
-        if (newPass.value !== repeated.value) {
-            setError(ChangePasswordError.REPEATED_PASSWORD_DOES_NOT_MATCH);
-            return;
-        }
-
-        setError(null);
 
         const wasSuccessful = await invokeCommand({
             reloadId: Math.random(),
@@ -45,62 +39,53 @@ export const ChangePassword: React.FunctionComponent<{setLoading: (loading: bool
             path: "/auth/users/password",
             context: "",
             payload: {
-                currentPassword: current.value,
-                newPassword: newPass.value
-            }
+                currentPassword: values.currentPassword,
+                newPassword: values.newPassword,
+            },
         }) !== null;
 
         if (!wasSuccessful) {
-            setError(ChangePasswordError.BAD_CURRENT);
+            form.setServerError("The current password is incorrect", "currentPassword");
+            return;
         }
 
-        current.value = "";
-        newPass.value = "";
-        repeated.value = "";
-    }, [commandLoading, currentPassword.current, newPassword.current, repeatedPassword.current]);
+        form.reset();
+    });
 
     if (Client.principalType !== "password") return null;
 
     return (
         <SettingsSection id="password" title="Change password">
-            <form onSubmit={onSubmit}>
-                <Box mt="0.5em" pt="0.5em">
-                    <Label>
-                        Current password
-                        <Input
-                            inputRef={currentPassword}
-                            type="password"
-                            placeholder={"Current password"}
-                        />
-                        {error === ChangePasswordError.BAD_CURRENT ? <Icon name="warning" color="errorMain" /> : null}
-                    </Label>
-                </Box>
+            <form onSubmit={onSubmit} noValidate>
+                <FormField
+                    id="current-password"
+                    label="Current password"
+                    required
+                    error={form.errors.currentPassword}
+                >
+                    <Input type="password" placeholder="Current password"
+                        autoComplete="current-password" {...form.getFieldProps("currentPassword")} />
+                </FormField>
 
-                <Box mt="0.5em" pt="0.5em">
-                    <Label>
-                        New password
-                        <Input
-                            inputRef={newPassword}
-                            type="password"
-                            placeholder="New password"
-                        />
-                        {error === ChangePasswordError.REPEATED_PASSWORD_DOES_NOT_MATCH ?
-                            <Icon name="warning" color="errorMain" /> : null}
-                    </Label>
-                </Box>
+                <FormField
+                    id="new-password"
+                    label="New password"
+                    required
+                    error={form.errors.newPassword}
+                >
+                    <Input type="password" placeholder="New password"
+                        autoComplete="new-password" {...form.getFieldProps("newPassword")} />
+                </FormField>
 
-                <Box mt="0.5em" pt="0.5em">
-                    <Label>
-                        Repeat new password
-                        <Input
-                            inputRef={repeatedPassword}
-                            type="password"
-                            placeholder="Repeat password"
-                        />
-                        {error === ChangePasswordError.REPEATED_PASSWORD_DOES_NOT_MATCH ?
-                            <Icon name="warning" color="errorMain" /> : null}
-                    </Label>
-                </Box>
+                <FormField
+                    id="repeated-password"
+                    label="Repeat new password"
+                    required
+                    error={form.errors.repeatedPassword}
+                >
+                    <Input type="password" placeholder="Repeat password"
+                        autoComplete="new-password" {...form.getFieldProps("repeatedPassword")} />
+                </FormField>
 
                 <SettingsActions submitLabel="Change password" disabled={commandLoading} />
             </form>

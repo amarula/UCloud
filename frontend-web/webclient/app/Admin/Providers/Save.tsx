@@ -14,6 +14,7 @@ import {useCloudAPI} from "@/Authentication/DataHook";
 import {placeholderProduct} from "@/UCloud/ResourceApi";
 import {SidebarTabId} from "@/ui-components/SidebarComponents";
 import {sendFailureNotification} from "@/Notifications";
+import {hostname} from "@/Validation/Validators";
 
 function getByIdRequest(payload: {id: string}): APICallParameters<{id: string}> {
     return {
@@ -89,6 +90,10 @@ function Save(): React.ReactNode {
                         label="Domain"
                         placeholder="Domain..."
                         required
+                        validator={hostname({
+                            requireDot: true,
+                            message: "Enter a valid domain, for example provider.example.com",
+                        })}
                         styling={{width: "80%"}}
                         defaultValue={provider.data?.specification.domain}
                     />

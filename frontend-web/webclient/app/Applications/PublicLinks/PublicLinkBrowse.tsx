@@ -41,6 +41,8 @@ import Button from "@/ui-components/Button";
 import Input from "@/ui-components/Input";
 import Text from "@/ui-components/Text";
 import {Box, ExternalLink, Label} from "@/ui-components";
+import {FieldError} from "@/ui-components/Field";
+import {required, subdomain} from "@/Validation/Validators";
 import {FindByStringId} from "@/UCloud";
 import {addProjectListener, removeProjectListener} from "@/Project/ReduxState";
 import {LicenseSupport} from "@/UCloud/LicenseApi";
@@ -420,6 +422,7 @@ export function ProductSelectorWithPermissions<T extends Resource>({onCreate, du
     const [support, setSupport] = React.useState<PublicLinkSupport | LicenseSupport>();
     const [entryId, setEntryId] = React.useState("");
     const [acls, setAcls] = React.useState<ResourceAclEntry[]>([]);
+    const [errors, setErrors] = React.useState<{entryId?: string; product?: string}>({});
     const project = useProject().fetch();
     const projectId = useProjectId();
 
@@ -472,30 +475,70 @@ export function ProductSelectorWithPermissions<T extends Resource>({onCreate, du
 
     return (<form onKeyDown={stopPropagation} onSubmit={e => {
         e.preventDefault();
-        if (!product) return;
+        const entryIdError = isPublicLink
+            ? required({message: "Enter a link"})(entryId) ??
+                subdomain({message: "Start with a letter and use only letters, digits and '-'"})(entryId)
+            : null;
+        const productError = product == null ? `Choose a ${title.toLowerCase()} type` : null;
+        if (entryIdError !== null || productError !== null) {
+            setErrors({
+                entryId: entryIdError ?? undefined,
+                product: productError ?? undefined,
+            });
+            if (entryIdError !== null) document.getElementById("public-link-entry")?.focus();
+            else document.getElementById("public-link-product")?.focus();
+            return;
+        }
+        setErrors({});
+
         let domain = entryId;
         if (isPublicLink) {
             domain = domainPrefix + entryId + domainSuffix;
         }
-        onCreate({...dummyEntry, id: domain, permissions: {others: acls}} as T, product);
-    }} className={Container}>
+        onCreate({...dummyEntry, id: domain, permissions: {others: acls}} as T, product!);
+    }} className={Container} noValidate>
         <Box>
             <Heading.h3>{actionName} {title.toLowerCase()}</Heading.h3>
             {explanation}
         </Box>
 
-        {isPublicLink ? <Label>
+        {isPublicLink ? <Label htmlFor="public-link-entry">
             Choose a link<MandatoryField />
             <Flex alignItems={"center"} gap={"8px"}>
                 <Box flexShrink={0}>{domainPrefix}</Box>
-                <Input placeholder={"my-link"} onChange={e => setEntryId(e.target.value)} autoFocus />
+                <Input
+                    id="public-link-entry"
+                    placeholder={"my-link"}
+                    value={entryId}
+                    error={errors.entryId !== undefined}
+                    errorId="public-link-entry-error"
+                    aria-describedby={errors.entryId !== undefined ? "public-link-entry-error" : undefined}
+                    onChange={e => {
+                        setEntryId(e.target.value);
+                        if (errors.entryId !== undefined) {
+                            setErrors(previous => ({...previous, entryId: undefined}));
+                        }
+                    }}
+                    autoFocus
+                />
                 <Box flexShrink={0}>{domainSuffix}</Box>
             </Flex>
         </Label> : null}
+        {errors.entryId === undefined ? null :
+            <FieldError id="public-link-entry-error">{errors.entryId}</FieldError>}
 
         <Box>
             <Label>Choose a {title.toLowerCase()} type<MandatoryField /></Label>
-            <ProductSelector slim onSelect={setProductAndSupport} products={products} selected={product} />
+            <div id="public-link-product" tabIndex={-1}>
+                <ProductSelector slim onSelect={selected => {
+                    setProductAndSupport(selected);
+                    if (errors.product !== undefined) {
+                        setErrors(previous => ({...previous, product: undefined}));
+                    }
+                }} products={products} selected={product} />
+            </div>
+            {errors.product === undefined ? null :
+                <FieldError id="public-link-product-error">{errors.product}</FieldError>}
             <div style={{color: "var(--textSecondary)"}}>This {title.toLowerCase()} can be used with machines from <i>{shortProviderId}</i>.</div>
         </Box>
 

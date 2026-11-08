@@ -42,6 +42,7 @@ import {useEffect} from "react";
 import {injectStyle} from "@/Unstyled";
 import * as Heading from "@/ui-components/Heading";
 import {MandatoryField} from "@/UtilityComponents";
+import {FieldError} from "@/ui-components/Field";
 import {getShortProviderTitle} from "@/Providers/ProviderTitle";
 import {isAdminOrPI} from "@/Project";
 import {PermissionsTable} from "@/Resource/PermissionEditor";
@@ -368,6 +369,7 @@ const Container = injectStyle("ip-creation-container", k => `
 export function NetworkIpCreate({onCreate, onCancel, products}: CreationWithFirewallProps) {
     const [product, setSelectedProduct] = React.useState<ProductV2 | null>(null);
     const [ports, setPorts] = React.useState<compute.PortRangeAndProto[]>([])
+    const [errors, setErrors] = React.useState<{product?: string; ports?: string}>({});
 
     const onAddRow = React.useCallback((first: string, last: string, protocol: "TCP" | "UDP") => {
         const {valid, firstPort, lastPort} = parseAndValidatePorts(first, last);
@@ -410,7 +412,14 @@ export function NetworkIpCreate({onCreate, onCancel, products}: CreationWithFire
 
         <Box>
             <Label>Choose a product<MandatoryField /></Label>
-            <ProductSelector slim onSelect={setSelectedProduct} products={products} selected={product} />
+            <div id="network-ip-product" tabIndex={-1}>
+                <ProductSelector slim onSelect={selected => {
+                    setSelectedProduct(selected);
+                    if (errors.product !== undefined) setErrors(previous => ({...previous, product: undefined}));
+                }} products={products} selected={product} />
+            </div>
+            {errors.product === undefined ? null :
+                <FieldError id="network-ip-product-error">{errors.product}</FieldError>}
             <div style={{color: "var(--textSecondary)"}}>This IP can be used with machines from <i>{shortProviderId}</i>.</div>
         </Box>
 
@@ -421,7 +430,12 @@ export function NetworkIpCreate({onCreate, onCancel, products}: CreationWithFire
                 Add at least one rule now; you can update it later on the <b>Properties</b> page.
             </Box>
 
-            <FirewallTable showCard={false} isCreating didChange={false} onAddRow={onAddRow} onRemoveRow={onRemoveRow} openPorts={ports} />
+            <FirewallTable showCard={false} isCreating didChange={false} onAddRow={(first, last, protocol) => {
+                onAddRow(first, last, protocol);
+                if (errors.ports !== undefined) setErrors(previous => ({...previous, ports: undefined}));
+            }} onRemoveRow={onRemoveRow} openPorts={ports} />
+            {errors.ports === undefined ? null :
+                <FieldError id="network-ip-ports-error">{errors.ports}</FieldError>}
         </Box>
 
         {!projectId || !isAdminOrPI(project.status.myRole) ? null : (<Box mb={"20px"}>
@@ -461,8 +475,21 @@ export function NetworkIpCreate({onCreate, onCancel, products}: CreationWithFire
             <Button color={"errorMain"} type="button" onClick={onCancel}>Cancel</Button>
             <Button
                 color={"successMain"}
-                disabled={product == null || ports.length === 0}
-                onClick={() => onCreate(product!, ports, acl)}
+                onClick={() => {
+                    const productError = product == null ? "Choose a product" : undefined;
+                    const portsError = ports.length === 0 ? "Add at least one firewall rule" : undefined;
+                    if (productError !== undefined || portsError !== undefined) {
+                        setErrors({product: productError, ports: portsError});
+                        if (productError !== undefined) {
+                            document.getElementById("network-ip-product")?.focus();
+                        } else {
+                            document.querySelector<HTMLElement>("[data-firewall-first-port]")?.focus();
+                        }
+                        return;
+                    }
+                    setErrors({});
+                    onCreate(product!, ports, acl);
+                }}
             >
                 Create
             </Button>

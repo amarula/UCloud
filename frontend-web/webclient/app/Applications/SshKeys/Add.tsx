@@ -10,6 +10,7 @@ import {GenericTextArea, GenericTextField} from "@/UtilityComponents";
 import {dialogStore} from "@/Dialog/DialogStore";
 import {BulkResponse} from "@/UCloud";
 import {FindById} from "@/UCloud/ResourceApi";
+import {notBlank, required, sshPublicKey} from "@/Validation/Validators";
 
 export function SshKeysCreate({onAdded} : {onAdded: (responses: BulkResponse<FindById>) => void}): React.ReactNode {
     const [loading, setLoading] = useState(false);
@@ -45,29 +46,25 @@ You can learn how to generate an SSH key [here](https://docs.cloud.sdu.dk/hands-
         const title = (document.getElementById(titleKey) as HTMLInputElement).value.trim();
         const contents = (document.getElementById(contentKey) as HTMLTextAreaElement).value.trim();
 
-        if (title.length === 0) {
-            setTitleError("Title cannot be blank");
+        const titleMessage = required({message: "Title cannot be blank"})(title) ??
+            notBlank({message: "Title cannot be blank"})(title);
+        if (titleMessage !== null) {
+            setTitleError(titleMessage);
             setContentError(undefined);
-            return;
-        }
-
-        let matchesAny = false;
-        for (const prefix of validPrefixes) {
-            if (contents.startsWith(prefix)) {
-                matchesAny = true;
-                break;
-            }
-        }
-
-        if (!matchesAny) {
-            setTitleError(undefined);
-            setContentError("Invalid key supplied. Make sure you copy your public key!");
             return;
         }
 
         if (contents.includes("\n")) {
             setTitleError(undefined);
             setContentError("The public key must not contain any new-lines");
+            return;
+        }
+
+        const keyMessage = required({message: "Invalid key supplied. Make sure you copy your public key!"})(contents) ??
+            sshPublicKey()(contents);
+        if (keyMessage !== null) {
+            setTitleError(undefined);
+            setContentError(keyMessage);
             return;
         }
 

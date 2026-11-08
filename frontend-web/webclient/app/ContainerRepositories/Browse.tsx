@@ -50,6 +50,8 @@ import {ProductSelector} from "@/Products/Selector";
 import {Box, Button, Divider, Flex, Input, Label, Text} from "@/ui-components";
 import * as Heading from "@/ui-components/Heading";
 import {MandatoryField} from "@/UtilityComponents";
+import {FieldError} from "@/ui-components/Field";
+import {notBlank, required} from "@/Validation/Validators";
 import {PermissionsTable, ResourcePermissionEditor} from "@/Resource/PermissionEditor";
 import {useProject} from "@/Project/cache";
 import {isAdminOrPI} from "@/Project";
@@ -1031,6 +1033,7 @@ function ContainerRepositoryCreate({products, onCreate, onCancel}: ContainerRepo
     const [name, setName] = React.useState("");
     const [acl, setAcl] = React.useState<ResourceAclEntry[]>([]);
     const [publicAccess, setPublicAccess] = React.useState(false);
+    const [errors, setErrors] = React.useState<{name?: string; product?: string}>({});
     const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
     const project = useProject().fetch();
     const projectId = useProjectId();
@@ -1039,10 +1042,20 @@ function ContainerRepositoryCreate({products, onCreate, onCancel}: ContainerRepo
         if (products.length === 1) setProduct(products[0]);
     }, [products]);
 
-    return <form className={CreationContainer} onSubmit={async event => {
+    return <form className={CreationContainer} noValidate onSubmit={async event => {
         event.preventDefault();
         event.stopPropagation();
-        if (product && name.trim()) {
+        const nameError = required({message: "Enter a name"})(name) ??
+            notBlank({message: "Enter a name"})(name);
+        const productError = product == null ? "Choose a product" : undefined;
+        if (nameError !== null || productError !== undefined) {
+            setErrors({name: nameError ?? undefined, product: productError});
+            if (nameError !== null) document.getElementById("container-repository-name")?.focus();
+            else document.getElementById("container-repository-product")?.focus();
+            return;
+        }
+        setErrors({});
+        if (product) {
             try {
                 await onCreate(product, name.trim(), acl, publicAccess);
             } catch (error: any) {
@@ -1060,14 +1073,20 @@ function ContainerRepositoryCreate({products, onCreate, onCancel}: ContainerRepo
             </Box>
         </Box>
 
-        <Label>
+        <Label htmlFor="container-repository-name">
             Choose a name<MandatoryField />
             <Input
+                id="container-repository-name"
                 autoFocus
                 placeholder="Enter repository name..."
+                value={name}
+                error={errors.name !== undefined || errorMessage !== null}
+                errorId="container-repository-name-error"
+                aria-describedby={errors.name !== undefined || errorMessage !== null ? "container-repository-name-error" : undefined}
                 onChange={event => {
                     setName(event.target.value);
                     setErrorMessage(null);
+                    if (errors.name !== undefined) setErrors(previous => ({...previous, name: undefined}));
                 }}
                 onKeyDown={event => {
                     if (event.key !== "Escape") event.stopPropagation();
@@ -1075,11 +1094,22 @@ function ContainerRepositoryCreate({products, onCreate, onCancel}: ContainerRepo
             />
         </Label>
 
-        {errorMessage ? <Text color="errorMain">{errorMessage}</Text> : null}
+        {errorMessage !== null ? <FieldError id="container-repository-name-error">{errorMessage}</FieldError> :
+            errors.name === undefined ? null :
+                <FieldError id="container-repository-name-error">{errors.name}</FieldError>}
 
         <Box>
             <Label>Choose a product<MandatoryField /></Label>
-            <ProductSelector products={products} selected={product} onSelect={setProduct} slim />
+            <div id="container-repository-product" tabIndex={-1}>
+                <ProductSelector products={products} selected={product} onSelect={selected => {
+                    setProduct(selected);
+                    if (errors.product !== undefined) {
+                        setErrors(previous => ({...previous, product: undefined}));
+                    }
+                }} slim />
+            </div>
+            {errors.product === undefined ? null :
+                <FieldError id="container-repository-product-error">{errors.product}</FieldError>}
         </Box>
 
         <ContainerRepositoryPublicAccessControl
@@ -1123,7 +1153,7 @@ function ContainerRepositoryCreate({products, onCreate, onCancel}: ContainerRepo
 
         <Flex justifyContent="end" px="20px" py="12px" margin="-20px" background="var(--dialogToolbar)" gap="8px">
             <Button color="errorMain" type="button" onClick={onCancel}>Cancel</Button>
-            <Button color="successMain" disabled={product == null || !name.trim()} type="submit">Create</Button>
+            <Button color="successMain" type="submit">Create</Button>
         </Flex>
     </form>;
 }

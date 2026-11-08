@@ -9,6 +9,8 @@ import * as Grants from "@/Grants";
 import HexSpin from "@/LoadingIcon/LoadingIcon";
 import {Tree, TreeNode} from "@/ui-components/Tree";
 import {ProjectTitleForNewCore} from "@/Project/InfoCache";
+import {FieldError} from "@/ui-components/Field";
+import {notBlank, required} from "@/Validation/Validators";
 import {sendFailureNotification, sendSuccessNotification} from "@/Notifications";
 import {UserCriteriaEditorReadOnly} from "@/Project/ProjectSettings";
 import {displayErrorMessageOrDefault} from "@/UtilityFunctions";
@@ -49,6 +51,7 @@ function ManageProjects(): React.ReactNode {
     }]);
 
     const projectIdRef = React.useRef<HTMLInputElement>(null);
+    const [projectIdError, setProjectIdError] = React.useState<string | null>(null);
 
     const sendSettingUpdate = useCallback(async (projectToSetting: Grants.ProjectToSetting) => {
         const success = await callAPIWithErrorHandler(
@@ -88,17 +91,22 @@ function ManageProjects(): React.ReactNode {
     const onEnableProject = useCallback(async (e) => {
         e.preventDefault();
 
-        const projectId = projectIdRef.current?.value;
+        const projectId = projectIdRef.current?.value.trim() ?? "";
 
-        if (!projectId || !projectId.trim()) {
-            sendFailureNotification("Project ID is empty.")
+        const projectIdMessage = required({message: "Project ID is empty"})(projectId) ??
+            notBlank({message: "Project ID is empty"})(projectId);
+        if (projectIdMessage !== null) {
+            setProjectIdError(projectIdMessage);
+            projectIdRef.current?.focus();
             return;
         }
 
         if (settings.find(it => it.projectId == projectId)) {
-            sendFailureNotification("Project is already enabled.")
-            return
+            setProjectIdError("Project is already enabled");
+            projectIdRef.current?.focus();
+            return;
         }
+        setProjectIdError(null);
 
         let existingSetting = defaultSetting
         try {
@@ -143,13 +151,23 @@ function ManageProjects(): React.ReactNode {
             <Divider />
             <h3>Grant enabled projects</h3>
             <p>Enable grant reception for existing project</p>
-            <form onSubmit={onEnableProject} style={{display: "flex", gap: "8px", width: "100%"}}>
-                <Input
-                    inputRef={projectIdRef}
-                    type="text"
-                    placeholder="Project ID"
-                    style={{flexGrow: 1}}
-                />
+            <form onSubmit={onEnableProject} noValidate style={{display: "flex", gap: "8px", width: "100%"}}>
+                <div style={{flexGrow: 1}}>
+                    <Input
+                        id="manage-projects-project-id"
+                        inputRef={projectIdRef}
+                        type="text"
+                        placeholder="Project ID"
+                        error={projectIdError !== null}
+                        errorId="manage-projects-project-id-error"
+                        aria-describedby={projectIdError !== null ? "manage-projects-project-id-error" : undefined}
+                        onChange={() => {
+                            if (projectIdError !== null) setProjectIdError(null);
+                        }}
+                    />
+                    {projectIdError === null ? null :
+                        <FieldError id="manage-projects-project-id-error">{projectIdError}</FieldError>}
+                </div>
                 <Button type={"submit"}><Icon name={"heroPlus"} /></Button>
             </form>
             <br />

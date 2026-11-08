@@ -82,6 +82,7 @@ import {SidebarTabId} from "@/ui-components/SidebarComponents";
 import {HTMLTooltip} from "@/ui-components/Tooltip";
 import SharesApi, {OutgoingShareGroup} from "@/UCloud/SharesApi";
 import {sendFailureNotification, sendSuccessNotification} from "@/Notifications";
+import {pathSegment} from "@/Validation/Validators";
 import {browseWalletsV2, WalletV2} from "@/Accounting";
 import {genericSet, useGlobal} from "@/Utilities/ReduxHooks";
 import {createPortal} from "react-dom";
@@ -675,6 +676,12 @@ function FileBrowse({opts, headerControls}: {
                         () => {
                             browser.removeEntryFromCurrentPage(it => it.id === fakePath);
                             if (!browser.renameValue) return;
+                            const segmentError = pathSegment()(browser.renameValue);
+                            if (segmentError !== null) {
+                                sendFailureNotification(segmentError);
+                                browser.refresh();
+                                return;
+                            }
 
                             const realPath = resolvePath(browser.currentPath) + "/" + browser.renameValue;
                             insertFakeEntry(browser.renameValue.split("/")[0], {type: "DIRECTORY"});
@@ -712,6 +719,12 @@ function FileBrowse({opts, headerControls}: {
                         () => {
                             browser.removeEntryFromCurrentPage(it => it.id === fakePath);
                             if (!browser.renameValue) return;
+                            const segmentError = pathSegment()(browser.renameValue);
+                            if (segmentError !== null) {
+                                sendFailureNotification(segmentError);
+                                browser.refresh();
+                                return;
+                            }
 
                             const realPath = resolvePath(browser.currentPath) + "/" + browser.renameValue;
                             insertFakeEntry(browser.renameValue.split("/")[0], {type: "FILE"});
@@ -738,6 +751,12 @@ function FileBrowse({opts, headerControls}: {
                         it => it.id === path,
                         () => {
                             if (!browser.renameValue) return; // No change
+                            const segmentError = pathSegment()(browser.renameValue);
+                            if (segmentError !== null) {
+                                sendFailureNotification(segmentError);
+                                browser.refresh();
+                                return;
+                            }
                             const parentPath = resolvePath(getParentPath(path));
                             const page = browser.cachedData[parentPath] ?? [];
                             const actualFile = page.find(it => fileName(it.id) === fileName(path));

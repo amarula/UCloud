@@ -33,6 +33,8 @@ test.describe("validateParameterValue", () => {
     test("checks value types", () => {
         expect(validateParameterValue(text, {type: "text", value: "hello"})).toBeNull();
         expect(validateParameterValue(text, {type: "boolean", value: true})).not.toBeNull();
+        expect(validateParameterValue(text, {type: "text", value: ""})).toBe(MISSING_PARAMETER_VALUE_MESSAGE);
+        expect(validateParameterValue({...text, optional: true}, {type: "text", value: ""})).toBeNull();
 
         const textarea = parameter({...text, type: "textarea"}) as ApplicationParameter;
         expect(validateParameterValue(textarea, {type: "textarea", value: "line"})).toBeNull();

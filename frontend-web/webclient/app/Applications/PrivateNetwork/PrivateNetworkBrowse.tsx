@@ -34,6 +34,8 @@ import {slimModalStyle} from "@/Utilities/ModalUtilities";
 import {injectStyle} from "@/Unstyled";
 import * as Heading from "@/ui-components/Heading";
 import {MandatoryField} from "@/UtilityComponents";
+import {FieldError} from "@/ui-components/Field";
+import {notBlank, required} from "@/Validation/Validators";
 import {isAdminOrPI} from "@/Project";
 import {PermissionsTable} from "@/Resource/PermissionEditor";
 import {useProject} from "@/Project/cache";
@@ -424,6 +426,7 @@ function PrivateNetworkCreate({onCreate, onCancel, products, support}: PrivateNe
     const [name, setName] = React.useState("");
     const [cidr, setCidr] = React.useState("");
     const [acl, setAcl] = React.useState<ResourceAclEntry[]>([]);
+    const [errors, setErrors] = React.useState<{name?: string; product?: string}>({});
     const project = useProject().fetch();
     const projectId = useProjectId();
 
@@ -444,7 +447,6 @@ function PrivateNetworkCreate({onCreate, onCancel, products, support}: PrivateNe
     const minPrefixLength = selectedSupport?.minPrefixLength ?? 16;
     const maxPrefixLength = selectedSupport?.maxPrefixLength ?? 24;
 
-    const isNameValid = name.trim().length > 0;
     const parsedCidr = parsePrivateNetworkCidr(cidr.trim());
     const parsedPools = addressPools
         .map(parsePrivateNetworkCidr)
@@ -479,6 +481,35 @@ function PrivateNetworkCreate({onCreate, onCancel, products, support}: PrivateNe
         if (isInfiniband) setCidr("");
     }, [isInfiniband]);
 
+    const submit = () => {
+        const nameError = required({message: "Enter a name"})(name) ??
+            notBlank({message: "Enter a name"})(name);
+        const productError = product == null ? "Choose a product" : undefined;
+
+        if (nameError !== null || productError !== undefined) {
+            setErrors({
+                name: nameError ?? undefined,
+                product: productError,
+            });
+            if (nameError !== null) document.getElementById("private-network-name")?.focus();
+            else document.getElementById("private-network-product")?.focus();
+            return;
+        }
+
+        if (!isCidrValid) {
+            document.getElementById("private-network-cidr")?.focus();
+            return;
+        }
+
+        setErrors({});
+        onCreate(name.trim(),
+            isInfiniband ? "" : cidr.trim(),
+            acl,
+            {id: product!.name, category: product!.category.name, provider: product!.category.provider},
+            networkType,
+        );
+    };
+
     return (<div>
         <div className={Container}>
             <Box>
@@ -490,24 +521,42 @@ function PrivateNetworkCreate({onCreate, onCancel, products, support}: PrivateNe
             </Box>
 
             <Box>
-                <Label>Name<MandatoryField /></Label>
+                <Label htmlFor="private-network-name">Name<MandatoryField /></Label>
                 <Input
+                    id="private-network-name"
                     autoFocus
                     placeholder={"My network"}
                     value={name}
-                    onChange={e => setName(e.target.value)}
+                    error={errors.name !== undefined}
+                    errorId="private-network-name-error"
+                    aria-describedby={errors.name !== undefined ? "private-network-name-error" : undefined}
+                    onChange={e => {
+                        setName(e.target.value);
+                        if (errors.name !== undefined) setErrors(previous => ({...previous, name: undefined}));
+                    }}
                 />
+                {errors.name === undefined ? null :
+                    <FieldError id="private-network-name-error">{errors.name}</FieldError>}
             </Box>
 
             <Box>
                 <Label>Choose a product<MandatoryField /></Label>
-                <ProductSelector
-                    slim
-                    onSelect={setSelectedProduct}
-                    products={products}
-                    selected={product}
-                    renderProductName={candidate => privateNetworkTypeLongLabel(networkTypeForProduct(candidate))}
-                />
+                <div id="private-network-product" tabIndex={-1}>
+                    <ProductSelector
+                        slim
+                        onSelect={selected => {
+                            setSelectedProduct(selected);
+                            if (errors.product !== undefined) {
+                                setErrors(previous => ({...previous, product: undefined}));
+                            }
+                        }}
+                        products={products}
+                        selected={product}
+                        renderProductName={candidate => privateNetworkTypeLongLabel(networkTypeForProduct(candidate))}
+                    />
+                </div>
+                {errors.product === undefined ? null :
+                    <FieldError id="private-network-product-error">{errors.product}</FieldError>}
                 <div style={{color: "var(--textSecondary)"}}>This network can be used with machines
                     from <i>{shortProviderId}</i>.
                 </div>
@@ -524,7 +573,7 @@ function PrivateNetworkCreate({onCreate, onCancel, products, support}: PrivateNe
                 </Box>
             </Box> : <Box>
                 <Label>Address range (optional)</Label>
-                <Input placeholder="For example, 10.20.0.0/24" value={cidr} onChange={e => setCidr(e.target.value)} />
+                <Input id="private-network-cidr" placeholder="For example, 10.20.0.0/24" value={cidr} onChange={e => setCidr(e.target.value)} />
                 {addressPools.length > 0 ? <Box mt="8px">
                     <Text mt={"8px"} color="textSecondary">Can be left blank and one will automatically be allocated for you.</Text>
                     <Text mt={"8px"} color="textSecondary">Available ranges</Text>
@@ -590,25 +639,7 @@ function PrivateNetworkCreate({onCreate, onCancel, products, support}: PrivateNe
             <Button color={"errorMain"} type="button" onClick={onCancel}>Cancel</Button>
             <Button
                 color={"successMain"}
-                disabled={!isNameValid || !isCidrValid}
-                onClick={() => {
-                    if (!isNameValid || !isCidrValid) {
-                        sendFailureNotification(isInfiniband ?
-                            "Please provide a valid name" :
-                            "Please provide a valid name and address range");
-                        return;
-                    }
-                    if (!product) {
-                        sendFailureNotification("Please select a product");
-                        return;
-                    }
-                    onCreate(name.trim(),
-                        isInfiniband ? "" : cidr.trim(),
-                        acl,
-                        {id: product.name, category: product.category.name, provider: product.category.provider},
-                        networkType,
-                    );
-                }}
+                onClick={submit}
             >
                 Create
             </Button>

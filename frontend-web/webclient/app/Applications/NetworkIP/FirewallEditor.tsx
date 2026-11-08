@@ -9,6 +9,7 @@ import {blankOrUndefined} from "@/UtilityFunctions";
 import TabbedCard, {TabbedCardTab} from "@/ui-components/TabbedCard";
 import {compute} from "@/UCloud";
 import {sendFailureNotification} from "@/Notifications";
+import {port} from "@/Validation/Validators";
 
 export const FirewallEditor: React.FunctionComponent<{
     inspecting: NetworkIP;
@@ -58,17 +59,23 @@ export function parseAndValidatePorts(first: string, last: string) {
     const lastPort = blankOrUndefined(last) ? firstPort : parseInt(last, 10);
     let valid = true;
 
-    if (isNaN(firstPort) || firstPort < 1) {
-        sendFailureNotification("Port (First) is not a valid positive number");
+    const firstError = first.trim() === ""
+        ? "Port (First) is required"
+        : port({message: "Port (First) must be between 1 and 65535"})(first);
+    if (firstError !== null) {
+        sendFailureNotification(firstError);
         valid = false;
     }
 
-    if (isNaN(lastPort) || lastPort < 1) {
-        sendFailureNotification("Port (Last) is not a valid positive number");
-        valid = false;
+    if (!blankOrUndefined(last)) {
+        const lastError = port({message: "Port (Last) must be between 1 and 65535"})(last);
+        if (lastError !== null) {
+            sendFailureNotification(lastError);
+            valid = false;
+        }
     }
 
-    if (firstPort > lastPort) {
+    if (!isNaN(firstPort) && !isNaN(lastPort) && firstPort > lastPort) {
         sendFailureNotification("The first port is larger than the last port");
         valid = false;
     }
@@ -128,8 +135,8 @@ export function FirewallTable({isCreating, didChange, onAddRow, onRemoveRow, ope
                         </TableRow>
                     })}
                     <TableRow>
-                        <TableCell pr={"16px"}><Input type="number" min={0} max={65535} inputRef={portFirstRef} /></TableCell>
-                        <TableCell pr={"16px"}><Input type="number" min={0} max={65535} inputRef={portLastRef} /></TableCell>
+                        <TableCell pr={"16px"}><Input type="number" min={1} max={65535} inputRef={portFirstRef} data-firewall-first-port /></TableCell>
+                        <TableCell pr={"16px"}><Input type="number" min={1} max={65535} inputRef={portLastRef} data-firewall-last-port /></TableCell>
                         <TableCell pr={"16px"}>
                             <Select selectRef={protocolRef}>
                                 <option>TCP</option>

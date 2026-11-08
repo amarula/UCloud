@@ -61,9 +61,14 @@ export function validateParameterValue(
     switch (parameter.type) {
         case "text":
         case "textarea":
-            return value.type === "text" || value.type === "textarea"
-                ? null
-                : "A text value is required";
+            if (value.type !== "text" && value.type !== "textarea") {
+                return "A text value is required";
+            }
+            if (typeof value.value !== "string") return "A text value is required";
+            if (value.value === "" && !parameter.optional) {
+                return MISSING_PARAMETER_VALUE_MESSAGE;
+            }
+            return null;
 
         case "boolean":
             return value.type === "boolean" ? null : "A boolean value is required";

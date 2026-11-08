@@ -9,6 +9,8 @@ import {
     Box, Button, Flex, Input, List, TextArea, Link, Text, Card, Markdown, SelectableText, Checkbox, Label, SelectableTextWrapper
 } from "@/ui-components";
 import {DatePicker} from "@/ui-components/DatePicker";
+import {FieldError} from "@/ui-components/Field";
+import {notBlank, required} from "@/Validation/Validators";
 import * as Heading from "@/ui-components/Heading";
 import {Spacer} from "@/ui-components/Spacer";
 import {displayErrorMessageOrDefault, stopPropagationAndPreventDefault, capitalized} from "@/UtilityFunctions";
@@ -27,6 +29,7 @@ export const DATE_FORMAT = "dd/MM/yyyy HH:mm:ss";
 function NewsManagement(): React.ReactNode {
     const [start, setStart] = React.useState<Date | null>(null);
     const [end, setEnd] = React.useState<Date | null>(null);
+    const [errors, setErrors] = React.useState<Record<string, string>>({});
     const [loading, setLoading] = React.useState(false);
     const [news, setNews] = React.useState<Page<NewsPost>>(emptyPage);
     const titleRef = React.useRef<HTMLInputElement>(null);
@@ -42,6 +45,15 @@ function NewsManagement(): React.ReactNode {
     }, []);
 
     const [showPreview, setPreview] = React.useState(false);
+
+    const clearError = (name: string): void => {
+        if (errors[name] === undefined) return;
+        setErrors(previous => {
+            const next = {...previous};
+            delete next[name];
+            return next;
+        });
+    };
 
     const [categories] = useCloudAPI<string[]>({
         path: "/news/listCategories"
@@ -79,34 +91,89 @@ function NewsManagement(): React.ReactNode {
             main={(
                 <Flex justifyContent="center">
                     <Box maxWidth="800px" width={1}>
-                        <form onSubmit={submit}>
+                        <form onSubmit={submit} noValidate>
                             <Flex justifyContent="center" mx="6px">
                                 <Flex alignItems={"center"}>
-                                    <DatePicker
-                                        placeholderText="Show from"
-                                        selected={start}
-                                        onChange={d => setStart(d as Date)}
-                                        dateFormat={DATE_FORMAT}
-                                        minDate={new Date()}
-                                        selectsStart
-                                        required
-                                        showTimeSelect
-                                        endDate={end}
-                                    />
-                                    <DatePicker
-                                        placeholderText="Show until (Optional)"
-                                        selected={end}
-                                        onChange={d => setEnd(d as Date)}
-                                        dateFormat={DATE_FORMAT}
-                                        startDate={start}
-                                        showTimeSelect
-                                        selectsEnd
-                                        isClearable
-                                    />
+                                    <div>
+                                        <DatePicker
+                                            id="news-start"
+                                            placeholderText="Show from"
+                                            selected={start}
+                                            onChange={d => {
+                                                setStart(d as Date);
+                                                if (errors.start !== undefined) {
+                                                    setErrors(previous => {
+                                                        const next = {...previous};
+                                                        delete next.start;
+                                                        return next;
+                                                    });
+                                                }
+                                            }}
+                                            dateFormat={DATE_FORMAT}
+                                            minDate={new Date()}
+                                            selectsStart
+                                            showTimeSelect
+                                            endDate={end}
+                                            error={errors.start !== undefined}
+                                            errorId="news-start-error"
+                                        />
+                                        {errors.start === undefined ? null :
+                                            <FieldError id="news-start-error">{errors.start}</FieldError>}
+                                    </div>
+                                    <div>
+                                        <DatePicker
+                                            id="news-end"
+                                            placeholderText="Show until (Optional)"
+                                            selected={end}
+                                            onChange={d => {
+                                                setEnd(d as Date);
+                                                if (errors.end !== undefined) {
+                                                    setErrors(previous => {
+                                                        const next = {...previous};
+                                                        delete next.end;
+                                                        return next;
+                                                    });
+                                                }
+                                            }}
+                                            dateFormat={DATE_FORMAT}
+                                            startDate={start}
+                                            showTimeSelect
+                                            selectsEnd
+                                            isClearable
+                                            error={errors.end !== undefined}
+                                            errorId="news-end-error"
+                                        />
+                                        {errors.end === undefined ? null :
+                                            <FieldError id="news-end-error">{errors.end}</FieldError>}
+                                    </div>
                                 </Flex>
                             </Flex>
-                            <Input width={1} my="3px" required placeholder="Post title..." inputRef={titleRef} />
-                            <Input width={1} my="3px" required placeholder="Short summation..." inputRef={subtitleRef} />
+                            <Input
+                                id="news-title"
+                                width={1}
+                                my="3px"
+                                placeholder="Post title..."
+                                inputRef={titleRef}
+                                error={errors.title !== undefined}
+                                errorId="news-title-error"
+                                aria-describedby={errors.title !== undefined ? "news-title-error" : undefined}
+                                onChange={() => clearError("title")}
+                            />
+                            {errors.title === undefined ? null :
+                                <FieldError id="news-title-error">{errors.title}</FieldError>}
+                            <Input
+                                id="news-subtitle"
+                                width={1}
+                                my="3px"
+                                placeholder="Short summation..."
+                                inputRef={subtitleRef}
+                                error={errors.subtitle !== undefined}
+                                errorId="news-subtitle-error"
+                                aria-describedby={errors.subtitle !== undefined ? "news-subtitle-error" : undefined}
+                                onChange={() => clearError("subtitle")}
+                            />
+                            {errors.subtitle === undefined ? null :
+                                <FieldError id="news-subtitle-error">{errors.subtitle}</FieldError>}
                             <SelectableTextWrapper mb="3px">
                                 <SelectableText
                                     cursor="pointer"
@@ -121,14 +188,20 @@ function NewsManagement(): React.ReactNode {
                                 >Preview</SelectableText>
                             </SelectableTextWrapper>
                             <TextArea
+                                id="news-body"
                                 width={1}
                                 resize="vertical"
                                 placeholder="Post body... (supports markdown)"
                                 inputRef={bodyRef}
                                 rows={5}
-                                required
                                 hidden={showPreview}
+                                error={errors.body !== undefined}
+                                errorId="news-body-error"
+                                aria-describedby={errors.body !== undefined ? "news-body-error" : undefined}
+                                onChange={() => clearError("body")}
                             />
+                            {errors.body === undefined ? null :
+                                <FieldError id="news-body-error">{errors.body}</FieldError>}
                             {showPreview ?
                                 <Card minHeight="5px" borderRadius="6px" mt="2px" pl="5px" overflow="auto">
                                     <Markdown unwrapDisallowed>
@@ -137,14 +210,20 @@ function NewsManagement(): React.ReactNode {
                                 </Card>
                                 : null}
                             <Input
+                                id="news-category"
                                 width={1}
                                 autoComplete="off"
                                 onKeyUp={onKeyUp}
                                 my="3px"
                                 placeholder="Category"
-                                required
                                 inputRef={categoryRef}
+                                error={errors.category !== undefined}
+                                errorId="news-category-error"
+                                aria-describedby={errors.category !== undefined ? "news-category-error" : undefined}
+                                onChange={() => clearError("category")}
                             />
+                            {errors.category === undefined ? null :
+                                <FieldError id="news-category-error">{errors.category}</FieldError>}
                             <Categories categories={results} onSelect={category => {
                                 categoryRef.current!.value = category;
                                 setResults([]);
@@ -194,24 +273,42 @@ function NewsManagement(): React.ReactNode {
 
     async function submit(e: React.FormEvent<HTMLFormElement>): Promise<void> {
         stopPropagationAndPreventDefault(e);
-        const title = titleRef.current?.value;
-        const subtitle = subtitleRef.current?.value;
-        const body = bodyRef.current?.value;
-        let category = categoryRef.current?.value;
+        const title = titleRef.current?.value.trim() ?? "";
+        const subtitle = subtitleRef.current?.value.trim() ?? "";
+        const body = bodyRef.current?.value ?? "";
+        let category = categoryRef.current?.value.trim() ?? "";
 
-        if (start == null) {
-            sendFailureNotification("Please add a starting time and date.");
-            return;
-        } else if (body == null || body === "") {
-            sendFailureNotification("Please fill out body field");
-            return;
-        } else if (end != null && start.getTime() > end.getTime()) {
-            sendFailureNotification("End time cannot be before start.");
-            return;
-        } else if (category == null || "") {
-            sendFailureNotification("Please add a category.");
+        const nextErrors: Record<string, string> = {};
+        if (start == null) nextErrors.start = "Add a starting time and date";
+
+        const titleError = required({message: "Enter a title"})(title) ??
+            notBlank({message: "Enter a title"})(title);
+        if (titleError !== null) nextErrors.title = titleError;
+
+        const subtitleError = required({message: "Enter a short summation"})(subtitle) ??
+            notBlank({message: "Enter a short summation"})(subtitle);
+        if (subtitleError !== null) nextErrors.subtitle = subtitleError;
+
+        const bodyError = required({message: "Fill out the body field"})(body) ??
+            notBlank({message: "Fill out the body field"})(body);
+        if (bodyError !== null) nextErrors.body = bodyError;
+
+        const categoryError = required({message: "Add a category"})(category) ??
+            notBlank({message: "Add a category"})(category);
+        if (categoryError !== null) nextErrors.category = categoryError;
+
+        if (start != null && end != null && start.getTime() > end.getTime()) {
+            nextErrors.end = "End time cannot be before the start";
+        }
+
+        if (Object.keys(nextErrors).length > 0) {
+            setErrors(nextErrors);
+            const first = ["start", "end", "title", "subtitle", "body", "category"]
+                .find(field => nextErrors[field] !== undefined)!;
+            document.getElementById(`news-${first}`)?.focus();
             return;
         }
+        setErrors({});
 
         if (!(categories.data).map(it => it.toLocaleLowerCase()).includes(category.toLocaleLowerCase())) {
             const proceed = await new Promise(resolve => addStandardDialog({
@@ -222,13 +319,13 @@ function NewsManagement(): React.ReactNode {
             }));
             if (!proceed) return;
         } else {
-            category = categories.data.find(it => it.toLowerCase() === category?.toLowerCase());
+            category = categories.data.find(it => it.toLowerCase() === category.toLowerCase()) ?? category;
         }
 
         try {
             await promises.makeCancelable(
                 Client.put("/news/post", {
-                    title, subtitle, body, category, showFrom: start.getTime(), hideFrom: end?.getTime()
+                    title, subtitle, body, category, showFrom: start!.getTime(), hideFrom: end?.getTime()
                 })
             ).promise;
             sendSuccessNotification("Submitted");

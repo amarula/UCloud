@@ -8,6 +8,8 @@ import {UserCreationState} from ".";
 import {useDispatch} from "react-redux";
 import {SidebarTabId} from "@/ui-components/SidebarComponents";
 import {sendFailureNotification, sendSuccessNotification} from "@/Notifications";
+import {FieldError} from "@/ui-components/Field";
+import {email as emailValidator, notBlank, required, username as usernameValidator} from "@/Validation/Validators";
 
 const initialState: UserCreationState = {
     username: "",
@@ -56,6 +58,7 @@ function UserCreation(): React.ReactNode {
     const [state, dispatch] = React.useReducer(reducer, initialState, () => initialState);
     const reduxDispatch = useDispatch();
     const [submitted, setSubmitted] = React.useState(false);
+    const [errors, setErrors] = React.useState<Record<string, string>>({});
     const promiseKeeper = usePromiseKeeper();
 
     usePage("User creation", SidebarTabId.ADMIN);
@@ -63,11 +66,6 @@ function UserCreation(): React.ReactNode {
     if (!Client.userIsAdmin) return null;
 
     const {
-        usernameError,
-        passwordError,
-        emailError,
-        firstnamesError,
-        lastnameError,
         username,
         password,
         repeatedPassword,
@@ -76,71 +74,101 @@ function UserCreation(): React.ReactNode {
         lastname
     } = state;
 
+    const fieldError = (name: string): string | undefined => errors[name];
+
     return (
         <MainContainer
             main={<>
                 <h3 className="title">User creation</h3>
                 <p>Admins can create new users on this page.</p>
-                <form autoComplete="off" onSubmit={e => submit(e)}>
-                    <Label mb="1em">
+                <form autoComplete="off" noValidate onSubmit={e => submit(e)}>
+                    <Label mb="1em" htmlFor="create-user-username">
                         Username
                         <Input
+                            id="create-user-username"
                             autoComplete="off"
                             value={username}
-                            error={usernameError}
-                            onChange={e => dispatch({type: "UpdateUsername", payload: {username: e.target.value}})}
+                            error={fieldError("username") !== undefined}
+                            errorId="create-user-username-error"
+                            aria-describedby={fieldError("username") !== undefined ? "create-user-username-error" : undefined}
+                            onChange={e => update("username", e.target.value)}
                             placeholder="Username..."
                         />
+                        {fieldError("username") === undefined ? null :
+                            <FieldError id="create-user-username-error">{fieldError("username")}</FieldError>}
                     </Label>
-                    <Label mb="1em">
+                    <Label mb="1em" htmlFor="create-user-password">
                         Password
                         <Input
+                            id="create-user-password"
                             value={password}
                             type="password"
-                            error={passwordError}
-                            onChange={e => dispatch({type: "UpdatePassword", payload: {password: e.target.value}})}
+                            error={fieldError("password") !== undefined}
+                            errorId="create-user-password-error"
+                            aria-describedby={fieldError("password") !== undefined ? "create-user-password-error" : undefined}
+                            onChange={e => update("password", e.target.value)}
                             placeholder="Password..."
                         />
                     </Label>
-                    <Label mb="1em">
+                    <Label mb="1em" htmlFor="create-user-repeated-password">
                         Repeat password
                         <Input
+                            id="create-user-repeated-password"
                             value={repeatedPassword}
                             type="password"
-                            error={passwordError}
-                            onChange={e => dispatch({type: "UpdateRepeatedPassword", payload: {repeatedPassword: e.target.value}})}
+                            error={fieldError("password") !== undefined}
+                            errorId="create-user-password-error"
+                            aria-describedby={fieldError("password") !== undefined ? "create-user-password-error" : undefined}
+                            onChange={e => update("repeatedPassword", e.target.value)}
                             placeholder="Repeat password..."
                         />
+                        {fieldError("password") === undefined ? null :
+                            <FieldError id="create-user-password-error">{fieldError("password")}</FieldError>}
                     </Label>
-                    <Label mb="1em">
+                    <Label mb="1em" htmlFor="create-user-email">
                         Email
                         <Input
+                            id="create-user-email"
                             value={email}
                             type="email"
-                            error={emailError}
-                            onChange={e => dispatch({type: "UpdateEmail", payload: {email: e.target.value}})}
+                            error={fieldError("email") !== undefined}
+                            errorId="create-user-email-error"
+                            aria-describedby={fieldError("email") !== undefined ? "create-user-email-error" : undefined}
+                            onChange={e => update("email", e.target.value)}
                             placeholder="Email..."
                         />
+                        {fieldError("email") === undefined ? null :
+                            <FieldError id="create-user-email-error">{fieldError("email")}</FieldError>}
                     </Label>
-                    <Label mb="1em">
+                    <Label mb="1em" htmlFor="create-user-firstnames">
                         First names
                         <Input
+                            id="create-user-firstnames"
                             value={firstnames}
-                            type="firstnames"
-                            error={firstnamesError}
-                            onChange={e => dispatch({type: "UpdateFirstnames", payload: {firstnames: e.target.value}})}
+                            type="text"
+                            error={fieldError("firstnames") !== undefined}
+                            errorId="create-user-firstnames-error"
+                            aria-describedby={fieldError("firstnames") !== undefined ? "create-user-firstnames-error" : undefined}
+                            onChange={e => update("firstnames", e.target.value)}
                             placeholder="First names..."
                         />
+                        {fieldError("firstnames") === undefined ? null :
+                            <FieldError id="create-user-firstnames-error">{fieldError("firstnames")}</FieldError>}
                     </Label>
-                    <Label mb="1em">
+                    <Label mb="1em" htmlFor="create-user-lastname">
                         Last name
                         <Input
+                            id="create-user-lastname"
                             value={lastname}
-                            type="lastname"
-                            error={lastnameError}
-                            onChange={e => dispatch({type: "UpdateLastname", payload: {lastname: e.target.value}})}
+                            type="text"
+                            error={fieldError("lastname") !== undefined}
+                            errorId="create-user-lastname-error"
+                            aria-describedby={fieldError("lastname") !== undefined ? "create-user-lastname-error" : undefined}
+                            onChange={e => update("lastname", e.target.value)}
                             placeholder="Last name..."
                         />
+                        {fieldError("lastname") === undefined ? null :
+                            <FieldError id="create-user-lastname-error">{fieldError("lastname")}</FieldError>}
                     </Label>
                     <Button
                         mt="8px"
@@ -155,62 +183,75 @@ function UserCreation(): React.ReactNode {
         />
     );
 
+    function update(field: "username" | "password" | "repeatedPassword" | "email" | "firstnames" | "lastname", value: string): void {
+        const actionType = field === "username" ? "UpdateUsername"
+            : field === "password" ? "UpdatePassword"
+                : field === "repeatedPassword" ? "UpdateRepeatedPassword"
+                    : field === "email" ? "UpdateEmail"
+                        : field === "firstnames" ? "UpdateFirstnames"
+                            : "UpdateLastname";
+        dispatch({type: actionType, payload: {[field]: value}} as UserCreationActionType);
+        if (errors[field === "repeatedPassword" ? "password" : field] !== undefined) {
+            setErrors(previous => {
+                const next = {...previous};
+                delete next[field === "repeatedPassword" ? "password" : field];
+                return next;
+            });
+        }
+    }
+
     async function submit(e: React.SyntheticEvent): Promise<void> {
         e.preventDefault();
 
-        let hasUsernameError = false;
-        let hasPasswordError = false;
-        let hasEmailError = false;
-        let hasFirstnamesError = false;
-        let hasLastnameError = false;
-        const {username, password, repeatedPassword, email, firstnames, lastname} = state;
-        if (!username) hasUsernameError = true;
-        if (!password || password !== repeatedPassword) {
-            hasPasswordError = true;
-            sendFailureNotification("Passwords do not match.");
-        }
-        if (!email) {
-            hasEmailError = true;
-            sendFailureNotification("Email is required");
-        }
-        if (!firstnames) {
-            hasFirstnamesError = true;
-            sendFailureNotification("First names is required");
-        }
-        if (!lastname) {
-            hasLastnameError = true;
-            sendFailureNotification("Last name is required");
-        }
-        dispatch({
-            type: "UpdateErrors",
-            payload: {
-                usernameError: hasUsernameError,
-                passwordError: hasPasswordError,
-                emailError: hasEmailError,
-                firstnamesError: hasFirstnamesError,
-                lastnameError: hasLastnameError
-            }
-        });
+        const nextErrors: Record<string, string> = {};
+        const usernameMessage = required({message: "Username is required"})(username) ??
+            notBlank({message: "Username is required"})(username) ??
+            usernameValidator({message: "Usernames cannot contain spaces"})(username);
+        if (usernameMessage !== null) nextErrors.username = usernameMessage;
 
-        if (!hasUsernameError && !hasPasswordError && !hasEmailError && !hasFirstnamesError && !hasLastnameError) {
-            try {
-                reduxDispatch(setStatusLoading(true));
-                setSubmitted(true);
-                await promiseKeeper.makeCancelable(
-                    Client.post("/auth/users/register", [{username, password, email, firstnames, lastname}], "")
-                ).promise;
-                sendSuccessNotification(`User '${username}' successfully created`);
-                dispatch({type: "Reset", payload: {}});
-            } catch (err: any) {
-                const status = defaultErrorHandler(err);
-                if (status === 409) dispatch({
-                    type: "UpdateErrors",
-                    payload: {usernameError: true, passwordError: false, emailError: false, firstnamesError: false, lastnameError: false}
-                });
-            } finally {
-                reduxDispatch(setStatusLoading(false));
-                setSubmitted(false);
+        const passwordMessage = required({message: "Password is required"})(password) ??
+            (password !== repeatedPassword ? "Passwords do not match" : null);
+        if (passwordMessage !== null) nextErrors.password = passwordMessage;
+
+        const emailMessage = required({message: "Email is required"})(email) ??
+            emailValidator()(email);
+        if (emailMessage !== null) nextErrors.email = emailMessage;
+
+        const firstnamesMessage = required({message: "First names are required"})(firstnames) ??
+            notBlank({message: "First names are required"})(firstnames);
+        if (firstnamesMessage !== null) nextErrors.firstnames = firstnamesMessage;
+
+        const lastnameMessage = required({message: "Last name is required"})(lastname) ??
+            notBlank({message: "Last name is required"})(lastname);
+        if (lastnameMessage !== null) nextErrors.lastname = lastnameMessage;
+
+        if (Object.keys(nextErrors).length > 0) {
+            setErrors(nextErrors);
+            const first = ["username", "password", "email", "firstnames", "lastname"]
+                .find(field => nextErrors[field] !== undefined)!;
+            const id = first === "password" ? "create-user-password" : `create-user-${first}`;
+            document.getElementById(id)?.focus();
+            return;
+        }
+
+        setErrors({});
+        try {
+            reduxDispatch(setStatusLoading(true));
+            setSubmitted(true);
+            await promiseKeeper.makeCancelable(
+                Client.post("/auth/users/register", [{username, password, email, firstnames, lastname}], "")
+            ).promise;
+            sendSuccessNotification(`User '${username}' successfully created`);
+            dispatch({type: "Reset", payload: {}});
+        } catch (err: any) {
+            const status = defaultErrorHandler(err);
+            if (status === 409) {
+                setErrors({username: "A user with this username already exists"});
+                sendFailureNotification("A user with this username already exists");
             }
+        } finally {
+            reduxDispatch(setStatusLoading(false));
+            setSubmitted(false);
         }
     }
 }

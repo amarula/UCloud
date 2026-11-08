@@ -44,6 +44,8 @@ import {Box, Button, Flex, Input, Label} from "@/ui-components";
 import {injectStyle} from "@/Unstyled";
 import * as Heading from "@/ui-components/Heading";
 import {MandatoryField} from "@/UtilityComponents";
+import {FieldError} from "@/ui-components/Field";
+import {notBlank, required} from "@/Validation/Validators";
 import Text from "../ui-components/Text";
 import {PermissionsTable} from "@/Resource/PermissionEditor";
 import {ModalBottom, slimModalStyle} from "@/Utilities/ModalUtilities";
@@ -711,6 +713,7 @@ const Container = injectStyle("drive-creation-container", k => `
 export function DriveCreate({onCreate, onCancel, products}: CreationWithInputFieldProps) {
     const [product, setSelectedProduct] = React.useState<ProductV2 | null>(null);
     const [entryId, setEntryId] = React.useState("");
+    const [errors, setErrors] = React.useState<{name?: string; product?: string}>({});
 
     useEffect(() => {
         if (products.length === 1) {
@@ -724,11 +727,20 @@ export function DriveCreate({onCreate, onCancel, products}: CreationWithInputFie
 
     const onSubmit = useCallback((e: React.SubmitEvent) => {
         e.preventDefault();
-        if (!product) return;
-        onCreate(product, entryId, acl)
+        const nameError = required({message: "Enter a name"})(entryId) ??
+            notBlank({message: "Enter a name"})(entryId);
+        const productError = product == null ? "Choose a product" : undefined;
+        if (nameError !== null || productError !== undefined) {
+            setErrors({name: nameError ?? undefined, product: productError});
+            if (nameError !== null) document.getElementById("drive-name")?.focus();
+            else document.getElementById("drive-product")?.focus();
+            return;
+        }
+        setErrors({});
+        onCreate(product!, entryId.trim(), acl)
     }, [product, onCreate, entryId, acl]);
 
-    return <form className={Container} onSubmit={onSubmit}>
+    return <form className={Container} onSubmit={onSubmit} noValidate>
         <Box>
             <Heading.h3>Create a drive</Heading.h3>
             <Box mt={"8px"}>
@@ -737,27 +749,45 @@ export function DriveCreate({onCreate, onCancel, products}: CreationWithInputFie
             </Box>
         </Box>
 
-        <Label>
+        <Label htmlFor="drive-name">
             Choose a name<MandatoryField />
             <Input
+                id="drive-name"
                 placeholder="Enter drive name..."
+                value={entryId}
+                error={errors.name !== undefined}
+                errorId="drive-name-error"
+                aria-describedby={errors.name !== undefined ? "drive-name-error" : undefined}
                 onKeyDown={e => {
                     if (e.key === "Escape") return;
                     e.stopPropagation()
                 }}
-                onChange={e => setEntryId(e.target.value)}
+                onChange={e => {
+                    setEntryId(e.target.value);
+                    if (errors.name !== undefined) setErrors(previous => ({...previous, name: undefined}));
+                }}
                 autoFocus
             />
         </Label>
+        {errors.name === undefined ? null : <FieldError id="drive-name-error">{errors.name}</FieldError>}
 
         <Box>
             <Label>Choose a product<MandatoryField /></Label>
-            <ProductSelector
-                onSelect={setSelectedProduct}
-                products={products}
-                selected={product}
-                slim
-            />
+            <div id="drive-product" tabIndex={-1}>
+                <ProductSelector
+                    onSelect={selected => {
+                        setSelectedProduct(selected);
+                        if (errors.product !== undefined) {
+                            setErrors(previous => ({...previous, product: undefined}));
+                        }
+                    }}
+                    products={products}
+                    selected={product}
+                    slim
+                />
+            </div>
+            {errors.product === undefined ? null :
+                <FieldError id="drive-product-error">{errors.product}</FieldError>}
         </Box>
 
         {!projectId || !isAdminOrPI(project.status.myRole) ? null : (<Box>

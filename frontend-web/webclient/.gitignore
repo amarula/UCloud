@@ -13,6 +13,7 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/.vite-validation-cache/
 
 /tests/test_data.json
 /tests/test_data_dev.json

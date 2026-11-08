@@ -34,6 +34,9 @@ const webkit: Project = {
  */
 export default defineConfig({
     testDir: './tests',
+    // The unit and component-level UI tests have their own configurations and do not need the
+    // backend or the user setup project.
+    testIgnore: ['./unit/**', './ui/**'],
     globalSetup: './tests/global.setup.ts',
     fullyParallel: true,
     forbidOnly: !!process.env.CI,

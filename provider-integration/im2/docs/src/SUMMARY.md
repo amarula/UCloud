@@ -91,6 +91,7 @@
 - [Development procedure](./dev/frontend/development-procedure.md)
 - [Design system](./dev/frontend/ucloud-design-system.md)
 - [Styling](./dev/frontend/inject-style.md)
+- [Form validation](./dev/frontend/form-validation.md)
 
 - [Resource Browser](./dev/frontend/resource-browser/about.md)
     - [Features and operations](./dev/frontend/resource-browser/features-and-operations.md)

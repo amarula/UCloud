@@ -41,6 +41,9 @@
         "./__tests__/*",
         "./dist/*",
         "./playwright.config.ts",
-        "./tests/*"
+        "./playwright.ui.config.ts",
+        "./vite.validation.config.ts",
+        "./tests/*",
+        "./tests/**/*"
     ]
 }

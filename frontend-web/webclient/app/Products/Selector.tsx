@@ -704,6 +704,32 @@ export const SelectorDialog = injectStyle("selector-dialog", k => `
         color: var(--borderColor);
         cursor: not-allowed !important;
     }
+
+    :where(html.m3) ${k} {
+        border-radius: var(--m3-shape-small);
+        background: var(--m3-surface-container);
+        border-color: var(--m3-outline-variant);
+        box-shadow: var(--m3-elevation-level2);
+    }
+
+    :where(html.m3) ${k} .input-wrapper,
+    :where(html.m3) ${k} thead > tr {
+        background: var(--m3-surface-container);
+    }
+
+    :where(html.m3) ${k} th {
+        color: var(--m3-on-surface-variant);
+    }
+
+    :where(html.m3) ${k} table > tbody > tr:hover {
+        background-color: var(--m3-state-hover);
+    }
+
+    :where(html.m3) ${k} tr.disabled,
+    :where(html.m3) ${k} tr.disabled:hover {
+        background-color: var(--m3-surface-container-high);
+        color: color-mix(in srgb, var(--m3-on-surface) 38%, transparent);
+    }
 `);
 
 const ProductStats: React.FunctionComponent<{product: ProductV2}> = ({product}) => {
@@ -941,6 +967,21 @@ export const SelectorBoxClass = injectStyle("selector-box", k => `
 
     ${k}.slim .selected {
         padding: 5px 12px;
+    }
+
+    :where(html.m3) ${k} {
+        border-radius: var(--m3-shape-small);
+        background: var(--m3-surface-container-low);
+        box-shadow: none;
+    }
+
+    :where(html.m3) ${k}:hover {
+        border-color: var(--m3-outline);
+    }
+
+    :where(html.m3) ${k}:focus-within {
+        border-color: var(--m3-primary);
+        box-shadow: 0 0 0 1px var(--m3-primary);
     }
 `);
 
